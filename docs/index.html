@@ -60,8 +60,14 @@
   td.diff { font-weight: 700; }
   td.diff::after { content: " ≠"; color: var(--bad); }
   .muted { color: var(--ink-2); font-size: 13px; }
-  .chips button { font-size: 13px; padding: 4px 9px; margin: 0 6px 6px 0; }
+  .chips button { font-size: 13px; padding: 4px 9px; margin: 0 6px 6px 0; text-align: left; }
   a { color: var(--file); }
+  .headline { font-size: 22px; font-weight: 700; line-height: 1.35; margin: 0; }
+  .headline .n { font-variant-numeric: tabular-nums; }
+  .steps { margin: 6px 0 0; padding-left: 20px; }
+  .steps li { margin: 4px 0; }
+  .cmd { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
+  .cmd pre { flex: 1; margin: 0; }
 </style>
 </head>
 <body>
@@ -72,6 +78,23 @@
     the paper</b>. It runs in this page: <a href="https://www.npmjs.com/package/@relate/relate-wasm">Relate</a>
     compiled to WebAssembly, built from the same Cypher script as the repo's <code>graph/basiri.rl</code>.
     There is no server and nothing to install.</p>
+  <div class="card" id="headline-card"><p class="headline" id="headline">Loading the graph…</p>
+    <p class="muted" id="headline-sub" style="margin:6px 0 0"></p></div>
+
+  <div class="card">
+    <b>For judges</b> · about three minutes
+    <ol class="steps">
+      <li><b>See the worst case.</b> Section 2 opens on VES 20: the printed resistivity 364.4 is the file's 36.44 with
+        the decimal point moved. Against the field readings the printed model's misfit is 71%; the file's is 6%.</li>
+      <li><b>Follow any station.</b> Click a row in section 1, or pick a station, and open "The Cypher behind this view".</li>
+      <li><b>Ask your own question.</b> Section 4 runs any Cypher on the same graph. Or run it all from the repo:</li>
+    </ol>
+    <div class="cmd"><pre id="judge-cmd">git clone https://github.com/dannwaneri/relate-ves &amp;&amp; cd relate-ves &amp;&amp; pip install -r requirements.txt &amp;&amp; python -m pytest -q tests &amp;&amp; python -m http.server 8765 --directory docs</pre>
+      <button id="copy">Copy</button></div>
+    <p class="muted" style="margin:8px 0 0">The tests check the forward model (including against a second program, IPI2Win).
+      With the Relate CLI installed, <code>python build_graph.py</code> rebuilds <code>graph/basiri.rl</code> and this page's data.</p>
+  </div>
+
   <div id="status">Loading Relate…</div>
 
   <h2>1. Where the printed table breaks</h2>
@@ -296,10 +319,29 @@ function chart(readings, used, F, P) {
 
 // ---------- section 4: free query ----------
 const EXAMPLES = {
-  "Station trail (VES 20)": "MATCH (s:Station {id:'VES 20'})-[:HAS_MODEL]->(m:Model)\nOPTIONAL MATCH (m)-[:PRINTED_FROM]->(f:Model)\nRETURN m.id AS model, m.source AS source, m.label AS label, m.rms_percent AS misfit, f.id AS printed_from;",
-  "Worst fits": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)\nRETURN s.id AS station, m.id AS model, m.rms_percent AS misfit\nORDER BY misfit DESC LIMIT 8;",
-  "Deepest basement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model {source:'file'})-[:LAYER]->(l:Layer)\nWHERE l.bottom_depth IS NOT NULL\nWITH s, m, max(l.bottom_depth) AS depth\nRETURN s.id AS station, m.id AS model, depth ORDER BY depth DESC LIMIT 5;",
-  "Graph size": "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY nodes DESC;",
+  "Which printed models do not fit the field readings?":
+    `MATCH (s:Station)-[:HAS_MODEL]->(p:Model {source:'paper'})-[:PRINTED_FROM]->(f:Model)
+WHERE p.rms_percent - f.rms_if_rounded_like_paper > 2
+RETURN s.id AS station, p.rms_percent AS printed_misfit, f.rms_percent AS file_misfit
+ORDER BY printed_misfit DESC;`,
+  "Where does the printed curve type differ from the file's?":
+    `MATCH (s:Station)-[:HAS_MODEL]->(p:Model {source:'paper'})-[:PRINTED_FROM]->(f:Model)
+WHERE p.label <> f.label
+RETURN s.id AS station, p.label AS printed_curve, f.label AS file_curve;`,
+  "Which printed layers differ from the file by more than rounding?":
+    `MATCH (s:Station)-[:HAS_MODEL]->(p:Model {source:'paper'})-[:PRINTED_FROM]->(f:Model)
+MATCH (p)-[:LAYER]->(pl:Layer), (f)-[:LAYER]->(fl:Layer {n: pl.n})
+WHERE abs(pl.rho - fl.rho) > 0.06 OR abs(coalesce(pl.thickness, 0) - coalesce(fl.thickness, 0)) > 0.06
+RETURN s.id AS station, pl.n AS layer, pl.rho AS printed_rho, round(fl.rho, 2) AS file_rho,
+       pl.thickness AS printed_thickness, round(fl.thickness, 2) AS file_thickness
+ORDER BY toInteger(substring(s.id, 4)), layer;`,
+  "Which readings did the authors' models leave out?":
+    `MATCH (s:Station)-[:MEASURED]->(r:Reading) WHERE NOT r.used_by_file_models
+RETURN r.ab2 AS ab2_m, count(DISTINCT s) AS stations ORDER BY ab2_m;`,
+  "What is in the graph?":
+    `MATCH (n) RETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY nodes DESC;`,
+  "Which Relate version is answering?":
+    `CALL dbms.components() YIELD name, versions RETURN name, versions;`,
 };
 
 function runFree() {
@@ -326,7 +368,8 @@ try {
   const bad = envs.find(e => e.error);
   if (bad) throw new Error(bad.error);
   const counts = Object.fromEntries(run("MATCH (n) RETURN labels(n)[0] AS l, count(*) AS c").rows.map(r => [r.l, r.c]));
-  $("status").textContent = `Relate (WebAssembly) loaded ${envs.length} Cypher statements in ${Math.round(performance.now() - t0)} ms: ` +
+  const ver = run("CALL dbms.components() YIELD name, versions RETURN name, versions").rows.find(r => r.name === "Relate");
+  $("status").textContent = `Relate ${ver ? ver.versions[0] + " " : ""}(WebAssembly) loaded ${envs.length} Cypher statements in ${Math.round(performance.now() - t0)} ms: ` +
     `${counts.Station} stations, ${counts.Reading} readings, ${counts.Model} models, ${counts.Layer} layers.`;
 
   $("q-breaks").textContent = qBreaks;
@@ -337,6 +380,11 @@ try {
 
   const list = run(Q_STATION_LIST).rows;
   verdicts = Object.fromEntries(list.map(r => [r.station, r.verdict]));
+  const differ = list.filter(r => r.verdict !== "printed table matches the file").length;
+  const misfit = list.filter(r => /does not fit/.test(r.verdict)).map(r => r.station);
+  $("headline").innerHTML = `<span class="n">${differ}</span> of <span class="n">${list.length}</span> printed models differ from the authors' own files. ` +
+    `<span class="n">${misfit.length}</span> of them do not fit the field readings.`;
+  $("headline-sub").textContent = `Does not fit: ${misfit.join(", ")}. Counted live by the graph in this page, not typed in.`;
   $("station").innerHTML = list.map(r => {
     const mark = /does not fit/.test(r.verdict) ? " ✗" : /slightly/.test(r.verdict) ? " ≈" : /cannot tell/.test(r.verdict) ? " ?" : "";
     return `<option value="${esc(r.station)}">${esc(r.station)}${mark}</option>`;
@@ -350,8 +398,9 @@ try {
 
   $("chips").innerHTML = Object.keys(EXAMPLES).map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join("");
   $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { $("cypher").value = EXAMPLES[b.dataset.k]; runFree(); });
-  $("cypher").value = EXAMPLES["Worst fits"];
+  $("cypher").value = EXAMPLES["Which printed models do not fit the field readings?"];
   $("run").onclick = runFree;
+  $("copy").onclick = () => navigator.clipboard.writeText($("judge-cmd").textContent).then(() => { $("copy").textContent = "Copied"; });
   $("cypher").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runFree(); });
 } catch (e) {
   $("status").textContent = "Could not start: " + e.message +

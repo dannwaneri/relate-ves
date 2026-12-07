@@ -55,8 +55,23 @@ confirmed). A model 30% off fails the same check. See
 ```
 pip install -r requirements.txt
 python -m pytest -q tests          # forward model checks + IPI2Win cross-check
-python build_graph.py              # writes graph/basiri.rl (needs the relate CLI)
+python build_graph.py              # writes graph/basiri.rl (needs the relate CLI) and docs/basiri.cypher
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
+```
+
+## Try it in the browser (no install)
+
+`docs/index.html` runs the whole graph inside the page with Relate compiled to
+WebAssembly (`@relate/relate-wasm`, vendored in `docs/vendor/`). On load it runs
+`docs/basiri.cypher` (the same 1006 statements `build_graph.py` sends to the CLI)
+into an in-memory Relate database, then runs the repo's own `queries/*.cypher`
+files. It shows the stations where the printed table breaks, one station end to
+end (field readings, file model curve, printed model curve, both layer tables),
+the depth arithmetic, and a box for your own Cypher.
+
+```
+python -m http.server 8765 --directory docs
+# open http://localhost:8765
 ```
 
 ## Ask the graph (AI helper)
@@ -100,6 +115,16 @@ found, and 2 controls; one run each. The misfit values come from our own
 forward model and are stored in the graph, so the graph condition reads
 a verdict we computed; the test shows the agent finds and reports it
 correctly, not that it computes it.
+
+## Storage mode
+
+- **Single file** (`graph/basiri.rl`, committed) for the CLI, the queries and the
+  MCP server. Why: the graph is small (about 400 KB) and fixed once built, so one
+  file in the repo lets a judge clone and query it read-only at once, with no
+  build step and no server.
+- **In memory** in the browser demo. Why: Relate's WebAssembly build keeps the
+  graph in the page; it is rebuilt from `docs/basiri.cypher` in under a second
+  on each load, and the page never writes anything that needs to be kept.
 
 ## What is in the graph
 

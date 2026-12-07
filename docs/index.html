@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>relate-ves: does the printed table fit the field data?</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7;
+    --file: #257de0; --paper: #f47230; --bad: #dc3c3d; --ok: #0aac23; --warn-bg: #fff4e5;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030;
+      --file: #338ced; --paper: #e76624; --bad: #eb6263; --ok: #0aac23; --warn-bg: #2a2118;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 36px 0 6px; }
+  p.lede { color: var(--ink-2); margin: 0 0 12px; max-width: 760px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 16px; margin-top: 12px; }
+  #status { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+  #status.err { color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: var(--warn-bg); }
+  .verdict { display: inline-flex; gap: 6px; align-items: baseline; font-weight: 600; }
+  .verdict.bad  .ico { color: var(--bad); }
+  .verdict.ok   .ico { color: var(--ok); }
+  .verdict.mid  .ico { color: var(--ink-2); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+  pre { font-family: var(--mono); font-size: 12.5px; background: var(--page); border: 1px solid var(--grid);
+        border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre; margin: 6px 0 0; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  select, button, textarea { font: inherit; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--grid); border-radius: 8px; padding: 6px 10px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--file); color: #fff; border-color: var(--file); }
+  textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 13px; }
+  .trail { font-size: 15px; margin: 10px 0 4px; }
+  .trail b { font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chartwrap { position: relative; }
+  svg text { fill: var(--ink-2); font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--grid);
+         border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+         display: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  td.diff { font-weight: 700; }
+  td.diff::after { content: " ≠"; color: var(--bad); }
+  .muted { color: var(--ink-2); font-size: 13px; }
+  .chips button { font-size: 13px; padding: 4px 9px; margin: 0 6px 6px 0; }
+  a { color: var(--file); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Does the printed table fit the field data?</h1>
+  <p class="lede">A published groundwater survey from Basiri, Ado-Ekiti, Nigeria (30 soundings), checked against its
+    own data. The graph links each <b>field reading</b> to the authors' <b>model file</b> and to the <b>model printed in
+    the paper</b>. It runs in this page: <a href="https://www.npmjs.com/package/@relate/relate-wasm">Relate</a>
+    compiled to WebAssembly, built from the same Cypher script as the repo's <code>graph/basiri.rl</code>.
+    There is no server and nothing to install.</p>
+  <div id="status">Loading Relate…</div>
+
+  <h2>1. Where the printed table breaks</h2>
+  <p class="lede">Stations where the printed model differs from the file it was printed from. Misfit = how far each
+    model's curve is from the field readings (RMS, log scale, %). Click a row to see it.</p>
+  <div class="card">
+    <div id="breaks"></div>
+    <details><summary>The Cypher behind this table (queries/paper_vs_file.cypher)</summary><pre id="q-breaks"></pre></details>
+  </div>
+
+  <h2>2. One station, end to end</h2>
+  <div class="card">
+    <div class="row">
+      <label for="station">Station</label>
+      <select id="station"></select>
+      <span id="verdict"></span>
+    </div>
+    <div class="trail" id="trail"></div>
+    <div class="legend" id="legend"></div>
+    <div class="chartwrap"><svg id="chart" width="100%" viewBox="0 0 960 420" role="img"></svg><div class="tip" id="tip"></div></div>
+    <div class="two">
+      <div><h3 style="margin:8px 0 4px;font-size:15px">Printed in the paper (Table 2)</h3><div id="layers-paper"></div></div>
+      <div><h3 style="margin:8px 0 4px;font-size:15px">Authors' model file (.RST)</h3><div id="layers-file"></div></div>
+    </div>
+    <p class="muted">≠ marks a printed value that differs from the file by more than rounding. Hollow points are
+      readings the authors' models left out (AB/2 1.0 and 1.3 m); misfit uses the rest.</p>
+    <details><summary>The Cypher behind this view</summary><pre id="q-station"></pre></details>
+  </div>
+
+  <h2>3. Printed depths that do not add up</h2>
+  <p class="lede">Bottom depth should be the sum of the thicknesses above it. The paper's own numbers break this at 4 stations.</p>
+  <div class="card">
+    <div id="depths"></div>
+    <details><summary>The Cypher behind this table (queries/depth_arithmetic.cypher)</summary><pre id="q-depths"></pre></details>
+  </div>
+
+  <h2>4. Ask the graph yourself</h2>
+  <p class="lede">Any Cypher runs against the in-page graph. Labels: <code>Station</code>, <code>Reading</code>,
+    <code>Model</code>, <code>Layer</code>, <code>Source</code>. Relationships: <code>MEASURED</code>,
+    <code>HAS_MODEL</code>, <code>LAYER</code>, <code>PRINTED_FROM</code>, <code>FROM</code>.</p>
+  <div class="card">
+    <div class="chips" id="chips"></div>
+    <textarea id="cypher" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="run">Run</button><span class="muted" id="runinfo"></span></div>
+    <div id="result" style="margin-top:10px"></div>
+  </div>
+
+  <p class="muted" style="margin-top:40px">
+    Data: Aizebeokhai, Ogungbade &amp; Oyeyemi (2018), "Geoelectrical resistivity data set for characterising crystalline
+    basement aquifers in Basiri, Ado-Ekiti, southwestern Nigeria", <i>Data in Brief</i> 19, 810–816,
+    <a href="https://doi.org/10.1016/j.dib.2018.05.091">doi:10.1016/j.dib.2018.05.091</a>, CC BY 4.0.
+    Misfit numbers come from our own forward model (<code>ves/forward.py</code>), which is cross-checked against
+    IPI2Win in the repo's tests. Code: <a href="https://github.com/dannwaneri/relate-ves">github.com/dannwaneri/relate-ves</a> (MIT).
+    Relate WebAssembly build: Apache-2.0. Written with Claude (Anthropic) and reviewed by the author.
+  </p>
+</main>
+
+<script type="module">
+import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let db;
+
+function run(query, params) {
+  const env = JSON.parse(db.execute(query, params ? JSON.stringify(params) : null));
+  if (env.error) throw new Error(env.error);
+  return env;
+}
+
+function fmt(v) {
+  if (v === null || v === undefined) return "–";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
+  if (Array.isArray(v)) return "[" + v.map(fmt).join(", ") + "]";
+  if (typeof v === "object") return esc(JSON.stringify(v));
+  return esc(v);
+}
+
+function table(env, opts = {}) {
+  if (!env.rows.length) return '<p class="muted">No rows.</p>';
+  const cols = env.columns;
+  const head = cols.map(c => `<th class="${typeof env.rows[0][c] === "number" ? "num" : ""}">${esc(c.replaceAll("_", " "))}</th>`).join("");
+  const body = env.rows.map(r => {
+    const cells = cols.map(c => {
+      const v = r[c];
+      if (c === "verdict") return `<td>${verdictHtml(v)}</td>`;
+      return `<td class="${typeof v === "number" ? "num" : ""}">${fmt(v)}</td>`;
+    }).join("");
+    const st = opts.clickStation && r.station ? ` class="click" data-station="${esc(r.station)}"` : "";
+    return `<tr${st}>${cells}</tr>`;
+  }).join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function verdictHtml(v) {
+  const kind = /does not fit/.test(v) ? ["bad", "✗"] : /slightly/.test(v) ? ["mid", "≈"] : /cannot tell/.test(v) ? ["mid", "?"] : ["ok", "✓"];
+  return `<span class="verdict ${kind[0]}"><span class="ico" aria-hidden="true">${kind[1]}</span>${esc(v)}</span>`;
+}
+
+// ---------- section 2: one station ----------
+const Q_STATION_LIST = `// every station, with the same verdict rule as queries/paper_vs_file.cypher
+MATCH (s:Station)-[:HAS_MODEL]->(p:Model {source:'paper'})-[:PRINTED_FROM]->(f:Model)
+WITH s, p, f, p.rms_percent - f.rms_if_rounded_like_paper AS worse_by
+RETURN s.id AS station,
+       CASE WHEN worse_by > 2 THEN 'paper does not fit the field data'
+            WHEN worse_by > 0.5 THEN 'paper fits slightly worse'
+            WHEN p.label <> f.label OR p.layers <> f.layers THEN 'both fit: data cannot tell them apart'
+            ELSE 'printed table matches the file' END AS verdict
+ORDER BY toInteger(substring(s.id, 4));`;
+
+const Q_READINGS = `// field readings at one station, in the order they were measured
+MATCH (s:Station {id:$station})-[:MEASURED]->(r:Reading)
+RETURN r.ab2 AS ab2, r.rho_a AS rho_a, r.used_by_file_models AS used ORDER BY r.i;`;
+
+const Q_MODELS = `// the printed model and the file it was printed from, with their curves and layers
+MATCH (s:Station {id:$station})-[:HAS_MODEL]->(p:Model {source:'paper'})-[:PRINTED_FROM]->(f:Model)
+WITH p, f, [(p)-[:LAYER]->(l) | l] AS pl, [(f)-[:LAYER]->(l) | l] AS fl
+RETURN p {.id, .label, .layers, .rms_percent, .predicted_rho_a, .printed_label, .printed_depths} AS paper,
+       f {.id, .label, .layers, .rms_percent, .predicted_rho_a, .rms_if_rounded_like_paper} AS file,
+       [l IN pl | l {.n, .rho, .thickness, .bottom_depth}] AS paper_layers,
+       [l IN fl | l {.n, .rho, .thickness, .bottom_depth}] AS file_layers;`;
+
+let verdicts = {};
+
+function showStation(sid) {
+  $("station").value = sid;
+  const readings = run(Q_READINGS, { station: sid }).rows;
+  const m = run(Q_MODELS, { station: sid }).rows[0];
+  const P = m.paper, F = m.file;
+  const used = readings.filter(r => r.used);
+  $("verdict").innerHTML = verdictHtml(verdicts[sid]);
+  $("trail").innerHTML =
+    `<b>${used.length}</b> field readings → <b>${esc(F.id)}</b>: misfit <b>${fmt(F.rms_percent)}%</b>, curve ${esc(F.label)}` +
+    ` → printed as → <b>${esc(P.id)}</b>: misfit <b>${fmt(P.rms_percent)}%</b>, curve ${esc(P.label)}` +
+    (P.printed_label && P.printed_label !== P.label ? ` (printed label ${esc(P.printed_label)})` : "");
+  chart(readings, used, F, P);
+  const pl = m.paper_layers.sort((a, b) => a.n - b.n), fl = m.file_layers.sort((a, b) => a.n - b.n);
+  $("layers-paper").innerHTML = layerTable(pl, fl, P.printed_depths);
+  $("layers-file").innerHTML = layerTable(fl, null, null);
+}
+
+function layerTable(L, other, printedDepths) {
+  const close = (a, b) => b !== undefined && b !== null && a !== null && a !== undefined && Math.abs(a - b) <= 0.051 + 1e-9;
+  const rows = L.map((l, i) => {
+    const o = other ? other[i] : null;
+    const depth = printedDepths ? printedDepths[i] : l.bottom_depth;
+    const cls = (v, w) => (other && (!o || !close(Math.round(v * 10) / 10, Math.round(w * 10) / 10))) ? "num diff" : "num";
+    const rho = `<td class="${o ? cls(l.rho, o.rho) : other ? "num diff" : "num"}">${fmt(l.rho)}</td>`;
+    const th = l.thickness == null ? `<td class="num">half-space</td>` :
+      `<td class="${o && o.thickness != null ? cls(l.thickness, o.thickness) : other ? "num diff" : "num"}">${fmt(l.thickness)}</td>`;
+    const dp = `<td class="num">${depth == null ? "–" : fmt(depth)}</td>`;
+    return `<tr><td>${l.n}</td>${rho}${th}${dp}</tr>`;
+  }).join("");
+  const extra = other && other.length > L.length ? `<tr><td colspan="4" class="muted">the file has ${other.length} layers; the paper prints ${L.length}</td></tr>` : "";
+  return `<table><thead><tr><th>layer</th><th class="num">resistivity Ω·m</th><th class="num">thickness m</th><th class="num">${printedDepths ? "printed depth m" : "bottom depth m"}</th></tr></thead><tbody>${rows}${extra}</tbody></table>`;
+}
+
+// log-log chart: readings as points, file model and printed model as lines
+function chart(readings, used, F, P) {
+  const svg = $("chart"), W = 960, H = 420, m = { l: 64, r: 120, t: 14, b: 44 };
+  const xs = readings.map(r => r.ab2), ys = readings.map(r => r.rho_a).concat(F.predicted_rho_a, P.predicted_rho_a);
+  const x0 = Math.log10(Math.min(...xs) * 0.85), x1 = Math.log10(Math.max(...xs) * 1.15);
+  const y0 = Math.floor(Math.log10(Math.min(...ys)) * 5) / 5, y1 = Math.ceil(Math.log10(Math.max(...ys)) * 5) / 5;
+  const X = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.log10(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  const css = getComputedStyle(document.documentElement);
+  const c = k => css.getPropertyValue(k).trim();
+  let s = "";
+  // grid: 1, 2, 5 per decade
+  for (let d = Math.floor(x0); d <= Math.ceil(x1); d++) for (const k of [1, 2, 5]) {
+    const v = k * 10 ** d; if (Math.log10(v) < x0 || Math.log10(v) > x1) continue;
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${c("--grid")}" stroke-width="1"/>`;
+    s += `<text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${v}</text>`;
+  }
+  for (let d = Math.floor(y0); d <= Math.ceil(y1); d++) for (const k of [1, 2, 5]) {
+    const v = k * 10 ** d; if (Math.log10(v) < y0 || Math.log10(v) > y1) continue;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c("--grid")}" stroke-width="1"/>`;
+    s += `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">AB/2 (m), half the current-electrode spacing</text>`;
+  s += `<text transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">apparent resistivity (Ω·m)</text>`;
+  const path = (vals, color, dash) => {
+    const d = used.map((r, i) => `${i ? "L" : "M"}${X(r.ab2).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join("");
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" ${dash ? 'stroke-dasharray="7 5"' : ""}/>`;
+  };
+  s += path(F.predicted_rho_a, c("--file"), false);
+  s += path(P.predicted_rho_a, c("--paper"), true);
+  // direct labels at the right end, nudged apart
+  const last = used.length - 1;
+  let yf = Y(F.predicted_rho_a[last]), yp = Y(P.predicted_rho_a[last]);
+  if (Math.abs(yf - yp) < 16) { const mid = (yf + yp) / 2, sgn = yf <= yp ? -1 : 1; yf = mid + sgn * 8; yp = mid - sgn * 8; }
+  const xe = X(used[last].ab2) + 8;
+  s += `<text x="${xe}" y="${yf + 4}" style="fill:${c("--ink")}">file ${fmt(F.rms_percent)}%</text>`;
+  s += `<text x="${xe}" y="${yp + 4}" style="fill:${c("--ink")}">paper ${fmt(P.rms_percent)}%</text>`;
+  for (const r of readings) {
+    s += r.used
+      ? `<circle cx="${X(r.ab2)}" cy="${Y(r.rho_a)}" r="4.5" fill="${c("--ink")}" stroke="${c("--surface")}" stroke-width="2"/>`
+      : `<circle cx="${X(r.ab2)}" cy="${Y(r.rho_a)}" r="4" fill="none" stroke="${c("--ink-2")}" stroke-width="1.5"/>`;
+  }
+  s += `<line id="xhair" y1="${m.t}" y2="${H - m.b}" stroke="${c("--ink-2")}" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>`;
+  svg.innerHTML = s;
+  svg.setAttribute("aria-label", `Station ${F.id}: field readings with the file model curve (misfit ${F.rms_percent}%) and the printed model curve (misfit ${P.rms_percent}%)`);
+  $("legend").innerHTML =
+    `<span><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="${c("--ink")}"/></svg>field reading</span>` +
+    `<span><svg width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="${c("--file")}" stroke-width="2"/></svg>authors' model file</span>` +
+    `<span><svg width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="${c("--paper")}" stroke-width="2" stroke-dasharray="7 5"/></svg>model printed in the paper</span>`;
+  const tip = $("tip"), hit = $("hit"), xh = $("xhair");
+  hit.onmousemove = e => {
+    const box = svg.getBoundingClientRect(), sx = (e.clientX - box.left) * W / box.width;
+    let best = 0; used.forEach((r, i) => { if (Math.abs(X(r.ab2) - sx) < Math.abs(X(used[best].ab2) - sx)) best = i; });
+    const r = used[best], px = X(r.ab2);
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `AB/2 <b>${fmt(r.ab2)} m</b><br>field <b>${fmt(r.rho_a)}</b> Ω·m<br>file model <b>${fmt(F.predicted_rho_a[best])}</b><br>paper model <b>${fmt(P.predicted_rho_a[best])}</b>`;
+    tip.style.display = "block";
+    const left = px * box.width / W;
+    tip.style.left = (left > box.width * 0.6 ? left - tip.offsetWidth - 12 : left + 12) + "px";
+    tip.style.top = "20px";
+  };
+  hit.onmouseleave = () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); };
+}
+
+// ---------- section 4: free query ----------
+const EXAMPLES = {
+  "Station trail (VES 20)": "MATCH (s:Station {id:'VES 20'})-[:HAS_MODEL]->(m:Model)\nOPTIONAL MATCH (m)-[:PRINTED_FROM]->(f:Model)\nRETURN m.id AS model, m.source AS source, m.label AS label, m.rms_percent AS misfit, f.id AS printed_from;",
+  "Worst fits": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)\nRETURN s.id AS station, m.id AS model, m.rms_percent AS misfit\nORDER BY misfit DESC LIMIT 8;",
+  "Deepest basement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model {source:'file'})-[:LAYER]->(l:Layer)\nWHERE l.bottom_depth IS NOT NULL\nWITH s, m, max(l.bottom_depth) AS depth\nRETURN s.id AS station, m.id AS model, depth ORDER BY depth DESC LIMIT 5;",
+  "Graph size": "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY nodes DESC;",
+};
+
+function runFree() {
+  const t0 = performance.now();
+  try {
+    const env = run($("cypher").value);
+    $("result").innerHTML = table(env);
+    $("runinfo").textContent = `${env.rows.length} rows, ${Math.round(performance.now() - t0)} ms`;
+  } catch (e) {
+    $("result").innerHTML = `<pre>${esc(e.message)}</pre>`;
+    $("runinfo").textContent = "error";
+  }
+}
+
+// ---------- boot ----------
+try {
+  const t0 = performance.now();
+  await init();
+  db = new RelateDb();
+  const [script, qBreaks, qDepths, qTrail] = await Promise.all(
+    ["basiri.cypher", "queries/paper_vs_file.cypher", "queries/depth_arithmetic.cypher", "queries/station_trail.cypher"]
+      .map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ": HTTP " + r.status); return r.text(); })));
+  const envs = db.executeScript(script).map(JSON.parse);
+  const bad = envs.find(e => e.error);
+  if (bad) throw new Error(bad.error);
+  const counts = Object.fromEntries(run("MATCH (n) RETURN labels(n)[0] AS l, count(*) AS c").rows.map(r => [r.l, r.c]));
+  $("status").textContent = `Relate (WebAssembly) loaded ${envs.length} Cypher statements in ${Math.round(performance.now() - t0)} ms: ` +
+    `${counts.Station} stations, ${counts.Reading} readings, ${counts.Model} models, ${counts.Layer} layers.`;
+
+  $("q-breaks").textContent = qBreaks;
+  $("breaks").innerHTML = table(run(qBreaks), { clickStation: true });
+  $("q-depths").textContent = qDepths;
+  $("depths").innerHTML = table(run(qDepths));
+  $("q-station").textContent = [Q_STATION_LIST, Q_READINGS, Q_MODELS, qTrail].join("\n\n");
+
+  const list = run(Q_STATION_LIST).rows;
+  verdicts = Object.fromEntries(list.map(r => [r.station, r.verdict]));
+  $("station").innerHTML = list.map(r => {
+    const mark = /does not fit/.test(r.verdict) ? " ✗" : /slightly/.test(r.verdict) ? " ≈" : /cannot tell/.test(r.verdict) ? " ?" : "";
+    return `<option value="${esc(r.station)}">${esc(r.station)}${mark}</option>`;
+  }).join("");
+  $("station").onchange = e => showStation(e.target.value);
+  document.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => {
+    showStation(tr.dataset.station);
+    $("station").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  showStation("VES 20");
+
+  $("chips").innerHTML = Object.keys(EXAMPLES).map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { $("cypher").value = EXAMPLES[b.dataset.k]; runFree(); });
+  $("cypher").value = EXAMPLES["Worst fits"];
+  $("run").onclick = runFree;
+  $("cypher").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runFree(); });
+} catch (e) {
+  $("status").textContent = "Could not start: " + e.message +
+    (location.protocol === "file:" ? " (open this page through a web server, e.g. python -m http.server in docs/)" : "");
+  $("status").className = "err";
+  console.error(e);
+}
+</script>
+</body>
+</html>

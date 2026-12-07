@@ -2,18 +2,21 @@
 
 Run: python build_graph.py   (needs the relate CLI on PATH)
 """
-import json, os, subprocess, sys
+import json, os, shutil, subprocess, sys
 from ves.basiri import readings, rst_model, rst_ids, paper_table2, paper_table1, label
 from ves.forward import curve, rms_log_percent
 
 OUT = os.path.join("graph", "basiri.rl")
+SCRIPT = os.path.join("docs", "basiri.cypher")  # same statements; the browser demo loads this into Relate WASM
 
 
 def q(x):
     return json.dumps(x)
 
 
-def model_stmt(sid, mid, source, rho, thick, rms, extra=""):
+def model_stmt(sid, mid, source, rho, thick, rms, extra="", pred=None):
+    if pred is not None:  # the model's curve at the readings the misfit uses, for plotting
+        extra += f", predicted_rho_a:{[round(x, 2) for x in pred]}"
     depth, d = [], 0.0
     for h in thick:
         d += h; depth.append(round(d, 2))
@@ -44,17 +47,24 @@ def main():
         for mid in rst_ids(sid):
             rho, th, _ = rst_model(mid)
             rounded = rms_log_percent(R, curve(S, [round(x, 1) for x in rho], [round(x, 1) for x in th]))
-            st += model_stmt(sid, mid + " (file)", "file", rho, th, rms_log_percent(R, curve(S, rho, th)),
-                             f", rms_if_rounded_like_paper:{round(rounded, 2)}")
+            pred = curve(S, rho, th)
+            st += model_stmt(sid, mid + " (file)", "file", rho, th, rms_log_percent(R, pred),
+                             f", rms_if_rounded_like_paper:{round(rounded, 2)}", pred)
             st.append(f"MATCH (m:Model {{id:{q(mid + ' (file)')}}}), (src:Source {{id:'file'}}) CREATE (m)-[:FROM]->(src);")
         p = T2[sid]
         pid = sid + " (paper)"
-        st += model_stmt(sid, pid, "paper", p["rho"], p["thick"], rms_log_percent(R, curve(S, p["rho"], p["thick"])),
-                         f", printed_label:{q(p['label'])}, printed_depths:{p['depth']}")
+        pred = curve(S, p["rho"], p["thick"])
+        st += model_stmt(sid, pid, "paper", p["rho"], p["thick"], rms_log_percent(R, pred),
+                         f", printed_label:{q(p['label'])}, printed_depths:{p['depth']}", pred)
         st.append(f"MATCH (m:Model {{id:{q(pid)}}}), (src:Source {{id:'paper'}}) CREATE (m)-[:FROM]->(src);")
         copied = "VES 26A (file)" if sid == "VES 26" else sid + " (file)"
         st.append(f"MATCH (p:Model {{id:{q(pid)}}}), (f:Model {{id:{q(copied)}}}) CREATE (p)-[:PRINTED_FROM]->(f);")
     os.makedirs("graph", exist_ok=True)
+    os.makedirs(os.path.join("docs", "queries"), exist_ok=True)
+    for name in os.listdir("queries"):  # the demo runs the same query files
+        shutil.copy(os.path.join("queries", name), os.path.join("docs", "queries", name))
+    with open(SCRIPT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(st) + "\n")
     if os.path.exists(OUT):
         os.remove(OUT)
     res = subprocess.run(["relate", "query", "--database", OUT, "--mode", "table"],

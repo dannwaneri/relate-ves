@@ -34,11 +34,27 @@ the readings the authors' models used. The paper's values are rounded to 0.1;
 the comparison rounds the file models the same way, so rounding alone is not
 counted.
 
+Is our calculator right? We checked it against a second program. The El Carrizal
+survey (Mexico) ships 6 models made with IPI2Win, and each file records IPI2Win's
+own misfit. Our forward model gives nearly the same number for all 6
+(ours 0.4–1.3 points higher, likely a slightly different misfit formula; not
+confirmed). A model 30% off fails the same check. See
+`tests/test_ipi2win_crosscheck.py`.
+
+| Sounding | IPI2Win misfit | Ours |
+|---|---|---|
+| SEV1 | 4.31% | 5.01% |
+| SEV2 | 5.37% | 6.28% |
+| SEV3 | 1.58% | 2.15% |
+| SEV4 | 6.11% | 6.52% |
+| SEV5 | 3.38% | 4.14% |
+| SEV6 | 7.09% | 8.34% |
+
 ## Run it
 
 ```
 pip install -r requirements.txt
-python -m pytest -q tests          # forward model checks
+python -m pytest -q tests          # forward model checks + IPI2Win cross-check
 python build_graph.py              # writes graph/basiri.rl (needs the relate CLI)
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
 ```
@@ -96,6 +112,10 @@ type and its misfit against the field readings.
 
 `data/basiri/` holds the paper's data (Aizebeokhai et al., 2018, CC BY 4.0).
 See [data/basiri/README.md](data/basiri/README.md).
+
+`data/elcarrizal/` holds 6 VES files from the El Carrizal dataset (Carciumaru,
+Ortega, Herrera, 2026, Zenodo, CC BY 4.0), used only for the cross-check above.
+See [data/elcarrizal/README.md](data/elcarrizal/README.md).
 
 ## AI use
 

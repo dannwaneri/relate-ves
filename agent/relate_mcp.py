@@ -17,6 +17,9 @@ def _trim(text):
         return text
     if not isinstance(data, dict) or "rows" not in data:
         return text
+    data["notifications"] = [  # keep warnings (e.g. unknown label), drop performance tips
+        {k: n.get(k) for k in ("severity", "title", "description")}
+        for n in data.get("notifications") or [] if n.get("severity") != "INFORMATION"]
     out = {k: data[k] for k in KEEP if data.get(k) not in (None, [], {})}
     out.setdefault("rows", [])
     return json.dumps(out, separators=(",", ":"))

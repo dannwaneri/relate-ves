@@ -4,6 +4,9 @@ Checks a published groundwater survey against its own data, with a
 [Relate](https://relatedb.ai) graph. Work in progress for the Relate by Neo4j
 Hackathon 2026. Started 2026-12-07.
 
+**Live demo (no install): https://dannwaneri.github.io/relate-ves/** — the graph runs
+in your browser with Relate compiled to WebAssembly.
+
 ## First result
 
 A 2018 paper published 30 vertical electrical soundings (VES) from Basiri,

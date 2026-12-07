@@ -1,11 +1,64 @@
 # relate-ves (working name)
 
-Work in progress for the Relate by Neo4j Hackathon 2026. Started 2026-12-07.
+Checks a published groundwater survey against its own data, with a
+[Relate](https://relatedb.ai) graph. Work in progress for the Relate by Neo4j
+Hackathon 2026. Started 2026-12-07.
+
+## First result
+
+A 2018 paper published 30 vertical electrical soundings (VES) from Basiri,
+Ado-Ekiti, Nigeria: the field readings, the authors' WinResist model files,
+and a printed table (Table 2) of layer models and curve types.
+
+The printed table should be a copy of the model files. At **7 of 30 stations
+it is not**, and at **4 of them the printed model does not fit the field
+readings** that the file model fits:
+
+| Station | Printed label | File label | Misfit, printed | Misfit, file | Why |
+|---|---|---|---|---|---|
+| VES 20 | KH | KQ | 70.6% | 6.2% | basement printed as 364.4 Ωm, file says 36.4 |
+| VES 29 | QH | HKH | 75.2% | 14.0% | a layer of the 5-layer file is left out |
+| VES 3 | QH | HKH | 52.9% | 7.8% | a layer of the 5-layer file is left out |
+| VES 10 | H | H | 14.7% | 9.2% | thickness printed as 19.9 m, file says 29.9 |
+
+At VES 4, 5 and 6 the printed model differs from the file but fits the
+readings about as well: the readings cannot tell the two models apart, yet
+they carry different curve-type labels.
+
+Separately, 4 printed depths are not the sum of the printed thicknesses
+(VES 10, 24, 25, 28); at VES 24 the printed depth to basement is 29.9 m,
+the thicknesses add to 25.0 m.
+
+Misfit is RMS on log apparent resistivity, from our own forward model, over
+the readings the authors' models used. The paper's values are rounded to 0.1;
+the comparison rounds the file models the same way, so rounding alone is not
+counted.
+
+## Run it
+
+```
+pip install -r requirements.txt
+python -m pytest -q tests          # forward model checks
+python build_graph.py              # writes graph/basiri.rl (needs the relate CLI)
+relate --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
+```
+
+## What is in the graph
+
+`Station` -[:MEASURED]-> `Reading`; `Station` -[:HAS_MODEL]-> `Model`
+(source `file` or `paper`) -[:LAYER]-> `Layer`; a printed model
+-[:PRINTED_FROM]-> the file model it copies. Each model carries its curve
+type and its misfit against the field readings.
 
 ## Data
 
-`data/basiri/` holds real VES and 2D resistivity data from Ado-Ekiti, Nigeria
-(Aizebeokhai et al., 2018, CC BY 4.0). See [data/basiri/README.md](data/basiri/README.md).
+`data/basiri/` holds the paper's data (Aizebeokhai et al., 2018, CC BY 4.0).
+See [data/basiri/README.md](data/basiri/README.md).
+
+## AI use
+
+Code in this repository is written with Claude (Anthropic) and reviewed by
+the author.
 
 ## License
 

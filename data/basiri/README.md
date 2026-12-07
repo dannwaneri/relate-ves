@@ -12,3 +12,7 @@ PMC5997927. License: CC BY 4.0. Downloaded 2026-12-07 from Europe PMC
 | `ves/` | 30 Schlumberger soundings: raw `.DAT` (AB/2, apparent resistivity) and the authors' WinResist models `.RST` (31 models: station 26 has two) | mmc3.zip |
 | `traverses/` | 4 2D resistivity traverses: raw `.dat` and inverted `.inv` | mmc2.zip |
 | `source/` | The original supplementary files as downloaded | mmc1.doc, mmc2.zip, mmc3.zip |
+
+`paper_tables.txt` is Table 1 (GPS of the stations) and Table 2 (layer models and
+curve types) of the same paper, extracted from the Europe PMC full-text XML of
+PMC5997927 on 2026-12-07. Values are as printed, including their errors.

@@ -37,6 +37,13 @@ the readings the authors' models used. The paper's values are rounded to 0.1;
 the comparison rounds the file models the same way, so rounding alone is not
 counted.
 
+Who computes what: Python's forward model turns each layer model into a curve
+(the physics). The misfit is then computed **in the graph**:
+`queries/misfit_from_readings.cypher` walks from each station to its field
+readings and to each model's curve and takes the RMS. It matches the Python
+number for all 61 models (largest difference 0.01, from rounding the stored
+curves). The demo page uses this query.
+
 Is our calculator right? We checked it against a second program. The El Carrizal
 survey (Mexico) ships 6 models made with IPI2Win, and each file records IPI2Win's
 own misfit. Our forward model gives nearly the same number for all 6
@@ -60,6 +67,7 @@ pip install -r requirements.txt
 python -m pytest -q tests          # forward model checks + IPI2Win cross-check
 python build_graph.py              # writes graph/basiri.rl (needs the relate CLI) and docs/basiri.cypher
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
+relate query --database graph/basiri.rl --read-only --mode table < queries/misfit_from_readings.cypher
 ```
 
 ## Try it in the browser (no install)
@@ -134,7 +142,16 @@ correctly, not that it computes it.
 `Station` -[:MEASURED]-> `Reading`; `Station` -[:HAS_MODEL]-> `Model`
 (source `file` or `paper`) -[:LAYER]-> `Layer`; a printed model
 -[:PRINTED_FROM]-> the file model it copies. Each model carries its curve
-type and its misfit against the field readings.
+type, its predicted curve (`predicted_rho_a`, at the readings the misfit
+uses) and its misfit against the field readings. `Model` -[:FROM]-> `Source`
+(the paper's Table 2, or the authors' .RST files). The demo page draws this
+subgraph for each station.
+
+Tried and dropped: linking each station to its nearest neighbours to test
+printed depths against the stations around them. Stations are about 85 m apart
+(median), but the basement depth already changes by a median of 6.1 m (up to
+20 m) between nearest stations, more than the 5 m gap at VES 24. Neighbours
+cannot say which number is right, so the graph does not use them.
 
 ## Data
 

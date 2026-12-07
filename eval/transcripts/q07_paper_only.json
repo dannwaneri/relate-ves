@@ -1,0 +1,12 @@
+{
+ "question": {
+  "id": 7,
+  "q": "What is the curve type at VES 4?",
+  "answer": null,
+  "trust": "uncertain",
+  "why": "Paper A (3 layers) 8.4% and file HA (4 layers) 8.5% fit equally: data cannot decide."
+ },
+ "condition": "paper_only",
+ "text": "**The curve type at VES 4 is A.**\n\nTable 2 lists VES 4 as curve type A, and its own layer values agree with that:\n\n- **Layers:** There is no topsoil value (layer 1 is \"\u2013\"). The sounding has three layers:\n  - Upper saprolite: 42.4 \u03a9m, 17.7 m thick, bottom at 17.7 m.\n  - Lower saprolite: 122.4 \u03a9m, 15.4 m thick, bottom at 33.1 m.\n  - Weathered/fractured basement: 887.4 \u03a9m.\n- **Fit to type A:** An A-type curve means resistivity rises steadily with depth (\u03c11 < \u03c12 < \u03c13). Here 42.4 < 122.4 < 887.4, so the label fits.\n- **Depths:** The depths add up. The first bottom depth (17.7 m) equals the first thickness, as expected with no topsoil layer. Then 17.7 + 15.4 = 33.1 m.\n\nOne minor oddity: VES 4 is the only sounding with no topsoil entry, so its three layers sit in the layer 2\u20134 columns. The other A-type soundings (VES 15 and 16) use columns 1\u20133 instead. This is a presentation difference, not a contradiction in the data.\n\n{\"answer\": \"A\", \"trust\": \"ok\", \"evidence\": \"Table 2 VES 4: 42.4 < 122.4 < 887.4 \u03a9m, monotonic increase consistent with A-type; depths 17.7+15.4=33.1 check out; no topsoil layer listed\"}",
+ "tool_log": []
+}

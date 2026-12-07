@@ -1,0 +1,29 @@
+{
+ "question": {
+  "id": 5,
+  "q": "What is the curve type at VES 3?",
+  "answer": "HKH",
+  "trust": "problem",
+  "why": "Paper QH (4 layers) misfit 52.9%; file HKH (5 layers) 7.8%."
+ },
+ "condition": "with_graph",
+ "text": "The paper and the authors' model file give different curve types for VES 3. The file model fits the field readings much better, so the best-supported answer is **HKH**, not QH.\n\n| Model | Curve type | Layers | RMS misfit to field readings |\n|---|---|---|---|\n| Paper (Table 2), \"VES 3 (paper)\" | **QH** (as printed) | 4 | **52.89 %** |\n| WinResist file, \"VES 3 (file)\" | **HKH** | 5 | **7.84 %** |\n\n**Why they differ:** The paper's model leaves out the file model's third layer.\n- **File model:** 213.528 \u2192 60.308 \u2192 **252.125** (0.86 m to 6.67 m) \u2192 28.732 \u2192 511.956 \u03a9\u00b7m. The resistivity rises in layer 3, then falls and rises again, which gives HKH.\n- **Paper model:** 213.5 \u2192 60.3 \u2192 28.7 \u2192 512.0 \u03a9\u00b7m. Without the 252 \u03a9\u00b7m layer, the paper's second layer (60.3 \u03a9\u00b7m) runs all the way to 6.7 m.\n\nThe paper's printed depths (0.9, 6.7 and 20.8 m) match the file's depths of 0.86, 6.67 and 20.76 m, rounded. The 2.39 m boundary is the one that was dropped. So the paper's model looks like a copy of the file model with one layer missing. This is not a case where two models fit equally well. The file model fits about seven times better (7.84 % vs 52.89 %), so the data clearly favour it.\n\n{\"answer\": \"HKH\", \"trust\": \"problem\", \"evidence\": \"VES 3: paper prints QH (4 layers, rms 52.89%); file model is HKH (5 layers, rms 7.84%); paper omits the 252.125 ohm-m layer 3\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model) WHERE s.name IN ['VES 3','VES3','3'] OR s.id IN [3,'3','VES 3','VES3'] OR s.number=3 RETURN s, m ORDER BY m.source"
+   },
+   "output": "{\"columns\":[\"s\",\"m\"],\"rows\":[{\"m\":{\"id\":85,\"kind\":\"node\",\"labels\":[\"Model\"],\"properties\":{\"id\":\"VES 3 (file)\",\"label\":\"HKH\",\"layers\":5,\"rms_if_rounded_like_paper\":8.03,\"rms_percent\":7.84,\"source\":\"file\"}},\"s\":{\"id\":64,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":441.0,\"id\":\"VES 3\",\"lat\":7.64079,\"lon\":5.20516}}},{\"m\":{\"id\":91,\"kind\":\"node\",\"labels\":[\"Model\"],\"properties\":{\"id\":\"VES 3 (paper)\",\"label\":\"QH\",\"layers\":4,\"printed_depths\":[0.9,6.7,20.8],\"printed_label\":\"QH\",\"rms_percent\":52.89,\"source\":\"paper\"}},\"s\":{\"id\":64,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":441.0,\"id\":\"VES 3\",\"lat\":7.64079,\"lon\":5.20516}}}],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `number` does not exist in this database.\"}]}",
+   "error": false
+  },
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station {id:'VES 3'})-[:HAS_MODEL]->(m)-[:LAYER]->(l) RETURN m.source, l.n, l.rho, l.thickness, l.bottom_depth ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"m.source\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\"],\"rows\":[{\"l.bottom_depth\":0.86,\"l.n\":1,\"l.rho\":213.528,\"l.thickness\":0.865,\"m.source\":\"file\"},{\"l.bottom_depth\":2.39,\"l.n\":2,\"l.rho\":60.308,\"l.thickness\":1.524,\"m.source\":\"file\"},{\"l.bottom_depth\":6.67,\"l.n\":3,\"l.rho\":252.125,\"l.thickness\":4.277,\"m.source\":\"file\"},{\"l.bottom_depth\":20.76,\"l.n\":4,\"l.rho\":28.732,\"l.thickness\":14.093,\"m.source\":\"file\"},{\"l.bottom_depth\":null,\"l.n\":5,\"l.rho\":511.956,\"l.thickness\":null,\"m.source\":\"file\"},{\"l.bottom_depth\":0.9,\"l.n\":1,\"l.rho\":213.5,\"l.thickness\":0.9,\"m.source\":\"paper\"},{\"l.bottom_depth\":6.7,\"l.n\":2,\"l.rho\":60.3,\"l.thickness\":5.8,\"m.source\":\"paper\"},{\"l.bottom_depth\":20.8,\"l.n\":3,\"l.rho\":28.7,\"l.thickness\":14.1,\"m.source\":\"paper\"},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":512.0,\"l.thickness\":null,\"m.source\":\"paper\"}]}",
+   "error": false
+  }
+ ]
+}

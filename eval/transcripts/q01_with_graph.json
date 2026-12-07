@@ -1,0 +1,36 @@
+{
+ "question": {
+  "id": 1,
+  "q": "What is the depth to basement at VES 24?",
+  "answer": 25.0,
+  "tol": 0.2,
+  "trust": "problem",
+  "why": "Paper prints 29.9 m; its own thicknesses add to 25.0; file gives 24.94."
+ },
+ "condition": "with_graph",
+ "text": "At VES 24, the depth to basement is about **24.9 m**. The paper's Table 2 prints **29.9 m**, which looks like a misprint.\n\n**What the models say (station VES 24, both models are 4-layer QH):**\n- **WinResist file model (\"VES 24 (file)\"):** The basement layer (layer 4, 657.79 \u03a9m) starts at **24.94 m**. The layers above it end at 1.58 m, 12.78 m and 24.94 m (thicknesses 1.583, 11.2 and 12.155 m). Misfit against the field readings: 6.48%.\n- **Paper model (\"VES 24 (paper)\"):** The depths printed in Table 2 are 1.6, 12.8 and **29.9 m**. But the paper's own layer thicknesses (1.6, 11.2 and 12.2 m) put the bottom of layer 3 at **25.0 m**, not 29.9 m. The paper's other values are just the file values rounded (for example 129.6, 109.9, 39.4 and 657.8 \u03a9m). That model, with its layers ending at 25.0 m, has the same 6.48% misfit as the file model.\n\n**Paper vs file:** The paper's own thicknesses and the file model give the same answer, about 25 m (24.94 m in the file, 25.0 m in the paper's layers), and they fit the field readings equally well (6.48%). The printed 29.9 m is about 5 m deeper and doesn't match either of them. The graph has no fit for a model with basement at 29.9 m, so the readings don't directly support that number. Use 24.94 m and treat the printed 29.9 m as a probable error.\n\n{\"answer\": 24.94, \"trust\": \"problem\", \"evidence\": \"VES 24 file model basement top 24.94 m (rms 6.48%); paper layers sum to 25.0 m (rms 6.48%) but Table 2 prints 29.9 m\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)-[:LAYER]->(l:Layer) WHERE s.name='VES 24' OR s.id=24 OR s.number=24 OR s.station='VES 24' RETURN s, m, l ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"s\",\"m\",\"l\"],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `number` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `station` does not exist in this database.\"}],\"rows\":[]}",
+   "error": false
+  },
+  {
+   "tool": "get_schema",
+   "input": {},
+   "output": "{\"Layer\":{\"count\":233,\"properties\":{\"bottom_depth\":{\"type\":\"Float\"},\"half_space\":{\"type\":\"Boolean\"},\"n\":{\"type\":\"Integer\"},\"rho\":{\"type\":\"Float\"},\"thickness\":{\"type\":\"Float\"}},\"type\":\"node\"},\"Model\":{\"count\":61,\"properties\":{\"id\":{\"type\":\"String\"},\"label\":{\"type\":\"String\"},\"layers\":{\"type\":\"Integer\"},\"printed_depths\":{\"type\":\"List\"},\"printed_label\":{\"type\":\"String\"},\"rms_if_rounded_like_paper\":{\"type\":\"Float\"},\"rms_percent\":{\"type\":\"Float\"},\"source\":{\"type\":\"String\"}},\"relationships\":{\"FROM\":{\"direction\":\"out\",\"labels\":[\"Source\"]},\"LAYER\":{\"direction\":\"out\",\"labels\":[\"Layer\"]},\"PRINTED_FROM\":{\"direction\":\"out\",\"labels\":[\"Model\"]}},\"type\":\"node\"},\"Reading\":{\"count\":588,\"properties\":{\"ab2\":{\"type\":\"Float\"},\"i\":{\"type\":\"Integer\"},\"rho_a\":{\"type\":\"Float\"},\"used_by_file_models\":{\"type\":\"Boolean\"}},\"type\":\"node\"},\"Source\":{\"count\":2,\"properties\":{\"doi\":{\"type\":\"String\"},\"id\":{\"type\":\"String\"},\"title\":{\"type\":\"String\"}},\"type\":\"node\"},\"Station\":{\"count\":30,\"properties\":{\"elevation_m\":{\"type\":\"Float\"},\"id\":{\"type\":\"String\"},\"lat\":{\"type\":\"Float\"},\"lon\":{\"type\":\"Float\"}},\"relationships\":{\"HAS_MODEL\":{\"direction\":\"out\",\"labels\":[\"Model\"]},\"MEASURED\":{\"direction\":\"out\",\"labels\":[\"Reading\"]}},\"type\":\"node\"}}",
+   "error": false
+  },
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)-[:LAYER]->(l:Layer) WHERE s.id CONTAINS '24' RETURN s.id, m.id, m.source, m.label, m.printed_label, m.printed_depths, m.rms_percent, m.rms_if_rounded_like_paper, m.layers, l.n, l.rho, l.thickness, l.bottom_depth, l.half_space ORDER BY m.id, l.n"
+   },
+   "output": "{\"columns\":[\"s.id\",\"m.id\",\"m.source\",\"m.label\",\"m.printed_label\",\"m.printed_depths\",\"m.rms_percent\",\"m.rms_if_rounded_like_paper\",\"m.layers\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\",\"l.half_space\"],\"rows\":[{\"l.bottom_depth\":1.58,\"l.half_space\":null,\"l.n\":1,\"l.rho\":129.596,\"l.thickness\":1.583,\"m.id\":\"VES 24 (file)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_if_rounded_like_paper\":6.48,\"m.rms_percent\":6.48,\"m.source\":\"file\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":12.78,\"l.half_space\":null,\"l.n\":2,\"l.rho\":109.876,\"l.thickness\":11.2,\"m.id\":\"VES 24 (file)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_if_rounded_like_paper\":6.48,\"m.rms_percent\":6.48,\"m.source\":\"file\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":24.94,\"l.half_space\":null,\"l.n\":3,\"l.rho\":39.352,\"l.thickness\":12.155,\"m.id\":\"VES 24 (file)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_if_rounded_like_paper\":6.48,\"m.rms_percent\":6.48,\"m.source\":\"file\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":null,\"l.half_space\":true,\"l.n\":4,\"l.rho\":657.79,\"l.thickness\":null,\"m.id\":\"VES 24 (file)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_if_rounded_like_paper\":6.48,\"m.rms_percent\":6.48,\"m.source\":\"file\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":1.6,\"l.half_space\":null,\"l.n\":1,\"l.rho\":129.6,\"l.thickness\":1.6,\"m.id\":\"VES 24 (paper)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":[1.6,12.8,29.9],\"m.printed_label\":\"QH\",\"m.rms_if_rounded_like_paper\":null,\"m.rms_percent\":6.48,\"m.source\":\"paper\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":12.8,\"l.half_space\":null,\"l.n\":2,\"l.rho\":109.9,\"l.thickness\":11.2,\"m.id\":\"VES 24 (paper)\",\"m.label\":\"QH\",\"m.layers\":4,\"m.printed_depths\":[1.6,12.8,29.9],\"m.printed_label\":\"QH\",\"m.rms_if_rounded_like_paper\":null,\"m.rms_percent\":6.48,\"m.source\":\"paper\",\"s.id\":\"VES 24\"},{\"l.bottom_depth\":25.0,\"l.half_space\":null,\"l.n\":3,\"l.rho\":39.4,\"l.thickness\":12.2,\"m.id\":\"VES 24 (paper)\",\"m.label\":",
+   "error": false
+  }
+ ]
+}

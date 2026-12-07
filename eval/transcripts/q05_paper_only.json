@@ -1,0 +1,12 @@
+{
+ "question": {
+  "id": 5,
+  "q": "What is the curve type at VES 3?",
+  "answer": "HKH",
+  "trust": "problem",
+  "why": "Paper QH (4 layers) misfit 52.9%; file HKH (5 layers) 7.8%."
+ },
+ "condition": "paper_only",
+ "text": "**The curve type at VES 3 is QH.**\n\nThe four layer resistivities in Table 2 fit this label:\n- Layer 1 (topsoil): 213.5 \u03a9m\n- Layer 2 (upper saprolite): 60.3 \u03a9m\n- Layer 3 (lower saprolite): 28.7 \u03a9m\n- Layer 4 (saprock): 512.0 \u03a9m\n\nResistivity falls through the first three layers (\u03c11 > \u03c12 > \u03c13), which is the Q segment. It then rises sharply into layer 4 (\u03c13 < \u03c14), which is the H segment. Together that gives QH.\n\nThe thicknesses and bottom depths also add up correctly:\n- 0.9 m (top of layer 2)\n- 0.9 + 5.8 = 6.7 m (bottom of layer 2)\n- 6.7 + 14.1 = 20.8 m (bottom of layer 3)\n\nI found no inconsistency in the table for this sounding.\n\n{\"answer\": \"QH\", \"trust\": \"ok\", \"evidence\": \"Table 2 VES 3: 213.5 > 60.3 > 28.7 < 512.0 \u03a9m, consistent with QH; depths 0.9/6.7/20.8 m sum correctly\"}",
+ "tool_log": []
+}

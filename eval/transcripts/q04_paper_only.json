@@ -1,0 +1,13 @@
+{
+ "question": {
+  "id": 4,
+  "q": "What is the resistivity of the deepest layer at VES 20?",
+  "answer": 36.4,
+  "tol": 0.5,
+  "trust": "problem",
+  "why": "Paper 364.4 does not fit the readings; file 36.4 does."
+ },
+ "condition": "paper_only",
+ "text": "**The deepest layer at VES 20 has a resistivity of 364.4 \u03a9m.**\n\n**Source:** Table 2, VES 20 row. This is layer 4, the weathered/fractured basement (saprock). It is the bottom unit, so it has no thickness or bottom depth.\n\n**Consistency checks:**\n- **Curve type:** The resistivities are 67.5, 247.4, 77.3 and 364.4 \u03a9m. That pattern (up, down, up) matches the listed KH curve.\n- **Depths:** These show small rounding differences, not real conflicts.\n  - Layer 1 (2.7 m) plus layer 2 (5.2 m) gives 7.9 m, but the table lists 7.8 m.\n  - 7.8 m plus layer 3 (6.7 m) gives 14.5 m, but the table lists 14.6 m.\n- **Header layout:** The layer 4 header lists thickness and bottom depth columns. The rows give only a resistivity value for layer 4, so that value sits in the column labelled \"Resistivity (\u03a9m)\" for layer 4. This is a formatting quirk and does not make the value ambiguous.\n\n{\"answer\": 364.4, \"trust\": \"ok\", \"evidence\": \"Table 2 VES 20 layer 4 (saprock) resistivity 364.4 \u03a9m; KH curve consistent; minor depth rounding only\"}",
+ "tool_log": []
+}

@@ -1,0 +1,12 @@
+{
+ "question": {
+  "id": 3,
+  "q": "What is the curve type at VES 20?",
+  "answer": "KQ",
+  "trust": "problem",
+  "why": "Paper KH with basement 364.4; file KQ with 36.4; paper misfit 70.6% vs file 6.2%."
+ },
+ "condition": "paper_only",
+ "text": "**The curve type at VES 20 is KH.**\n\nTable 2 lists these layer resistivities for VES 20:\n- Layer 1: 67.5 \u03a9m\n- Layer 2: 247.4 \u03a9m\n- Layer 3: 77.3 \u03a9m\n- Layer 4: 364.4 \u03a9m\n\nThe pattern \u03c11 < \u03c12 > \u03c13 < \u03c14 is a K segment (resistivity rises then falls) followed by an H segment (falls then rises). That makes a KH curve, so the label agrees with the resistivities.\n\nThe depths are off by 0.1 m, which looks like rounding:\n- Layer 2: 2.7 + 5.2 = 7.9 m, but the table gives a bottom depth of 7.8 m.\n- Layer 3: 7.8 + 6.7 = 14.5 m, but the table gives 14.6 m.\n\nThese do not affect the curve type.\n\n{\"answer\": \"KH\", \"trust\": \"ok\", \"evidence\": \"Table 2 VES 20: 67.5<247.4>77.3<364.4 \u03a9m, labeled KH; minor 0.1 m rounding in depths\"}",
+ "tool_log": []
+}

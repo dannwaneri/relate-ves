@@ -1,0 +1,29 @@
+{
+ "question": {
+  "id": 10,
+  "q": "What is the curve type at VES 13?",
+  "answer": "KH",
+  "trust": "ok",
+  "why": "Control: paper and file agree."
+ },
+ "condition": "with_graph",
+ "text": "The curve type at VES 13 is **KH**, and the paper and the model file agree.\n\n- **Paper model (Table 2):** printed label \"KH\", 4 layers, RMS 5.69%.\n- **File model (WinResist):** label \"KH\", 4 layers, RMS 5.69%.\n\nThe layer resistivities follow a KH pattern, where resistivity goes up, then down, then up again:\n- **File:** 61.056 \u2192 197.397 \u2192 67.596 \u2192 260.573 \u03a9\u00b7m.\n- **Paper:** 61.1 \u2192 197.4 \u2192 67.6 \u2192 260.6 \u03a9\u00b7m.\n\nThe paper's layers are rounded versions of the file's. Its printed depths are 2.0, 7.4 and 18.3 m, and the file's layer bottoms are 2.03, 7.38 and 18.29 m. Both models have the same misfit against the field readings, so nothing conflicts here.\n\n{\"answer\": \"KH\", \"trust\": \"ok\", \"evidence\": \"VES 13: paper and file models both labelled KH, 4 layers, rho 61\u2192197\u219268\u2192261, rms 5.69% each\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model) WHERE s.name IN ['13','VES 13','VES13'] OR s.id IN [13,'13','VES 13','VES13'] OR s.number=13 RETURN properties(s) AS s, m.source, m.label, m.printed_label, m.layers, m.rms_percent, m.printed_depths"
+   },
+   "output": "{\"columns\":[\"s\",\"m.source\",\"m.label\",\"m.printed_label\",\"m.layers\",\"m.rms_percent\",\"m.printed_depths\"],\"rows\":[{\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":[2.0,7.4,18.3],\"m.printed_label\":\"KH\",\"m.rms_percent\":5.69,\"m.source\":\"paper\",\"s\":{\"elevation_m\":416.0,\"id\":\"VES 13\",\"lat\":7.64048,\"lon\":5.20469}},{\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":5.69,\"m.source\":\"file\",\"s\":{\"elevation_m\":416.0,\"id\":\"VES 13\",\"lat\":7.64048,\"lon\":5.20469}}],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `number` does not exist in this database.\"}]}",
+   "error": false
+  },
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station {id:'VES 13'})-[:HAS_MODEL]->(m)-[:LAYER]->(l) RETURN m.source, l.n, l.rho, l.thickness, l.bottom_depth ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"m.source\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\"],\"rows\":[{\"l.bottom_depth\":2.03,\"l.n\":1,\"l.rho\":61.056,\"l.thickness\":2.033,\"m.source\":\"file\"},{\"l.bottom_depth\":7.38,\"l.n\":2,\"l.rho\":197.397,\"l.thickness\":5.343,\"m.source\":\"file\"},{\"l.bottom_depth\":18.29,\"l.n\":3,\"l.rho\":67.596,\"l.thickness\":10.917,\"m.source\":\"file\"},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":260.573,\"l.thickness\":null,\"m.source\":\"file\"},{\"l.bottom_depth\":2.0,\"l.n\":1,\"l.rho\":61.1,\"l.thickness\":2.0,\"m.source\":\"paper\"},{\"l.bottom_depth\":7.3,\"l.n\":2,\"l.rho\":197.4,\"l.thickness\":5.3,\"m.source\":\"paper\"},{\"l.bottom_depth\":18.2,\"l.n\":3,\"l.rho\":67.6,\"l.thickness\":10.9,\"m.source\":\"paper\"},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":260.6,\"l.thickness\":null,\"m.source\":\"paper\"}]}",
+   "error": false
+  }
+ ]
+}

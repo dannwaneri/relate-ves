@@ -1,0 +1,22 @@
+{
+ "question": {
+  "id": 6,
+  "q": "What is the thickness of layer 2 at VES 10?",
+  "answer": 29.9,
+  "tol": 0.2,
+  "trust": "problem",
+  "why": "Paper 19.9; file 29.87; paper misfit 14.7% vs 9.2%."
+ },
+ "condition": "with_graph",
+ "text": "The thickness of layer 2 at VES 10 is about **29.9 m**. The paper's model contradicts itself on this value, so it is flagged as a problem below.\n\n**Authors' model file (WinResist, type H, rms 9.15 %):**\n- Layer 1: 141.934 \u03a9\u00b7m, 9.032 m thick, bottom at 9.03 m.\n- Layer 2: 36.805 \u03a9\u00b7m, **29.871 m thick**, bottom at 38.9 m.\n- Layer 3: 163.792 \u03a9\u00b7m, the base layer with no bottom.\n\n**Paper's Table 2 model (type H, rms 14.74 %):**\n- The depths printed in the paper are **9.0 m and 38.9 m**. That puts layer 2 between 9.0 and 38.9 m, which is 29.9 m thick, the same as the file.\n- But the paper's model in the graph gives layer 2 a **thickness of 19.9 m** with a bottom at 28.9 m. That doesn't match the paper's own printed depth of 38.9 m.\n\n**Which value fits better:** The file model fits the field readings better, with a misfit of 9.15 % against 14.74 % for the paper's model. The paper's 19.9 m / 28.9 m version looks like an error: it disagrees with the depths the paper itself prints and fits the data worse. The best-supported value is the file's 29.871 m, about 29.9 m.\n\n{\"answer\": 29.871, \"trust\": \"problem\", \"evidence\": \"VES 10 file model L2 thickness 29.871 m (bottom 38.9, rms 9.15%); paper model L2 thickness 19.9 m (bottom 28.9, rms 14.74%) conflicts with its printed depths 9.0/38.9\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)-[:LAYER]->(l:Layer) WHERE s.name CONTAINS '10' OR s.id CONTAINS '10' OR toString(s.number)='10' RETURN properties(s) AS s, m.source, m.label, m.rms_percent, m.printed_label, m.printed_depths, l.n, l.rho, l.thickness, l.bottom_depth ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"s\",\"m.source\",\"m.label\",\"m.rms_percent\",\"m.printed_label\",\"m.printed_depths\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\"],\"rows\":[{\"l.bottom_depth\":9.03,\"l.n\":1,\"l.rho\":141.934,\"l.thickness\":9.032,\"m.label\":\"H\",\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":9.15,\"m.source\":\"file\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}},{\"l.bottom_depth\":38.9,\"l.n\":2,\"l.rho\":36.805,\"l.thickness\":29.871,\"m.label\":\"H\",\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":9.15,\"m.source\":\"file\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}},{\"l.bottom_depth\":null,\"l.n\":3,\"l.rho\":163.792,\"l.thickness\":null,\"m.label\":\"H\",\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":9.15,\"m.source\":\"file\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}},{\"l.bottom_depth\":9.0,\"l.n\":1,\"l.rho\":141.9,\"l.thickness\":9.0,\"m.label\":\"H\",\"m.printed_depths\":[9.0,38.9],\"m.printed_label\":\"H\",\"m.rms_percent\":14.74,\"m.source\":\"paper\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}},{\"l.bottom_depth\":28.9,\"l.n\":2,\"l.rho\":36.8,\"l.thickness\":19.9,\"m.label\":\"H\",\"m.printed_depths\":[9.0,38.9],\"m.printed_label\":\"H\",\"m.rms_percent\":14.74,\"m.source\":\"paper\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}},{\"l.bottom_depth\":null,\"l.n\":3,\"l.rho\":163.8,\"l.thickness\":null,\"m.label\":\"H\",\"m.printed_depths\":[9.0,38.9],\"m.printed_label\":\"H\",\"m.rms_percent\":14.74,\"m.source\":\"paper\",\"s\":{\"elevation_m\":433.0,\"id\":\"VES 10\",\"lat\":7.64241,\"lon\":5.20306}}],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `number` does not exist in this database.\"}]}",
+   "error": false
+  }
+ ]
+}

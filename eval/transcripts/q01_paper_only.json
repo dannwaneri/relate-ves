@@ -1,0 +1,13 @@
+{
+ "question": {
+  "id": 1,
+  "q": "What is the depth to basement at VES 24?",
+  "answer": 25.0,
+  "tol": 0.2,
+  "trust": "problem",
+  "why": "Paper prints 29.9 m; its own thicknesses add to 25.0; file gives 24.94."
+ },
+ "condition": "paper_only",
+ "text": "**Depth to basement at VES 24 cannot be settled from Table 2. The listed value is 29.9 m, but the table's own thicknesses add up to 25.0 m.**\n\nWhat Table 2 lists for VES 24 (curve type QH):\n\n| Layer | Resistivity (\u03a9m) | Thickness (m) | Bottom depth (m) |\n|---|---|---|---|\n| 1 \u2013 Top soil | 129.6 | 1.6 | 1.6 |\n| 2 \u2013 Upper saprolite | 109.9 | 11.2 | 12.8 |\n| 3 \u2013 Lower saprolite | 39.4 | 12.2 | **29.9** |\n| 4 \u2013 Basement (half-space) | 657.8 | \u2013 | \u2013 |\n\nDepth to basement is the bottom depth of layer 3, the last layer above the 657.8 \u03a9m half-space. That row does not add up:\n\n- Layers 1 and 2 agree: 1.6 + 11.2 = 12.8 m.\n- Layer 3 does not: 12.8 + 12.2 = **25.0 m**, not the listed 29.9 m.\n- The gap is 4.9 m.\n\nThe thicknesses and depths add up exactly for the other soundings I checked (VES 1 and 2). So VES 24 looks like a typo in the table. The error could be in the thickness (12.2 when it should be 17.1) or in the bottom depth (29.9 when it should be 25.0). The tables give no way to tell which.\n\nThe depth to basement is therefore either **29.9 m (as listed)** or **25.0 m (from the summed thicknesses)**.\n\n{\"answer\": null, \"trust\": \"problem\", \"evidence\": \"VES 24 listed bottom depth 29.9 m, but 1.6+11.2+12.2 = 25.0 m; table internally inconsistent\"}",
+ "tool_log": []
+}

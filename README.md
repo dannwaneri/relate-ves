@@ -63,6 +63,28 @@ python -m agent.ask "Can I trust the depth to basement at VES 24?"
 `eval/run_eval.py`, which asks each question twice: once with only the paper's
 printed tables, once with only the graph.
 
+### Result (claude-opus-5-5, 2026-12-07, one run per question, no retries)
+
+| | Paper only | With the graph |
+|---|---|---|
+| Strict score (right warning and right value, rule written before the run) | 2 / 10 | **10 / 10** |
+| Warning score (right "ok / problem / uncertain") | 5 / 10 | **10 / 10** |
+
+- With only the paper, Claude found the two depth sums that do not add up
+  (VES 24, 25) and the thickness that conflicts with its depth (VES 10), but
+  could not say which number is right.
+- With only the paper, it called VES 20 (364.4 Ωm, KH) and VES 3 (QH) "ok". Both
+  printed models misfit the field readings (70.6% and 52.9%), which only the
+  readings can show.
+- With the graph, it used 1 to 3 queries per question and named the models and
+  misfits behind each answer. Transcripts: `eval/transcripts/`.
+
+Limits: 10 questions, written by us, 6 of them aimed at errors we had already
+found, and 2 controls; one run each. The misfit values come from our own
+forward model and are stored in the graph, so the graph condition reads
+a verdict we computed; the test shows the agent finds and reports it
+correctly, not that it computes it.
+
 ## What is in the graph
 
 `Station` -[:MEASURED]-> `Reading`; `Station` -[:HAS_MODEL]-> `Model`

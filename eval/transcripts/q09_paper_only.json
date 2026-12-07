@@ -1,0 +1,13 @@
+{
+ "question": {
+  "id": 9,
+  "q": "What is the depth to basement at VES 1?",
+  "answer": 18.9,
+  "tol": 0.2,
+  "trust": "ok",
+  "why": "Control: paper and file agree."
+ },
+ "condition": "paper_only",
+ "text": "**Depth to basement at VES 1 is 18.9 m.**\n\n- **Layer 1 (top soil):** 92.8 \u03a9m, 1.4 m thick, bottom at 1.4 m.\n- **Layer 2 (upper saprolite):** 59.3 \u03a9m, 5.8 m thick, bottom at 7.2 m. Check: 1.4 + 5.8 = 7.2.\n- **Layer 3 (lower saprolite):** 17.4 \u03a9m, 11.7 m thick, bottom at 18.9 m. Check: 7.2 + 11.7 = 18.9.\n- **Layer 4 (basement):** 788.8 \u03a9m, with no thickness given. Its top is therefore the depth to basement, 18.9 m.\n\nThe thicknesses and bottom depths agree, so this row is internally consistent. The curve type QH also fits the resistivities: they fall from 92.8 to 59.3 to 17.4 \u03a9m, then rise to 788.8 \u03a9m.\n\nThere are two table issues, but neither affects the value:\n- Table 2 calls layer 4 \"Weathered/fractured basement (saprock).\" So 18.9 m is the depth to the top of weathered or fractured basement, not necessarily fresh bedrock.\n- The header lists Thickness and Bottom Depth columns for layer 4, but the rows give only a resistivity. This is normal for the last layer of a sounding.\n\n{\"answer\": 18.9, \"trust\": \"ok\", \"evidence\": \"Table 2 VES 1: layer-3 bottom depth 18.9 m (1.4+5.8+11.7) overlies 788.8 \u03a9m layer 4 (weathered/fractured basement)\"}",
+ "tool_log": []
+}

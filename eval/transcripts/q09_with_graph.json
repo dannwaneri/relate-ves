@@ -1,0 +1,22 @@
+{
+ "question": {
+  "id": 9,
+  "q": "What is the depth to basement at VES 1?",
+  "answer": 18.9,
+  "tol": 0.2,
+  "trust": "ok",
+  "why": "Control: paper and file agree."
+ },
+ "condition": "with_graph",
+ "text": "At VES 1, basement starts at about **18.9 m** below the surface. The paper and the authors' model file agree on this.\n\n**Models compared (both are 4-layer QH curves):**\n- **File model (\"VES 1 (file)\"):** the third layer ends at **18.91 m** (17.418 \u03a9\u00b7m). Below it is basement with a resistivity of **788.809 \u03a9\u00b7m**. Its misfit against the field readings is **7.6%**.\n- **Paper model, Table 2 (\"VES 1 (paper)\"):** the printed depths are 1.4, 7.2 and **18.9 m**, with basement at **788.8 \u03a9\u00b7m**. Its misfit is **7.64%**.\n\nThe difference between 18.91 m and 18.9 m is just rounding. The paper rounds a little more coarsely higher up too: the bottom of layer 2 is printed as 7.2 m, while the file has 7.26 m. That doesn't change the basement depth. The two models fit the readings almost equally well (7.6% vs 7.64%), so either one supports the answer.\n\n{\"answer\": 18.9, \"trust\": \"ok\", \"evidence\": \"VES 1 basement top: file model 18.91 m (rms 7.6%), paper Table 2 18.9 m (rms 7.64%); basement rho ~788.8 ohm-m; agree within rounding\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)-[:LAYER]->(l:Layer) WHERE s.name IN ['VES 1','VES1','1'] OR s.id IN [1,'1','VES 1'] OR s.number=1 RETURN s, m{.*} AS m, l{.*} AS l ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"s\",\"m\",\"l\"],\"rows\":[{\"l\":{\"bottom_depth\":1.44,\"n\":1,\"rho\":92.83,\"thickness\":1.439},\"m\":{\"id\":\"VES 1 (file)\",\"label\":\"QH\",\"layers\":4,\"rms_if_rounded_like_paper\":7.64,\"rms_percent\":7.6,\"source\":\"file\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"bottom_depth\":7.26,\"n\":2,\"rho\":59.279,\"thickness\":5.825},\"m\":{\"id\":\"VES 1 (file)\",\"label\":\"QH\",\"layers\":4,\"rms_if_rounded_like_paper\":7.64,\"rms_percent\":7.6,\"source\":\"file\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"bottom_depth\":18.91,\"n\":3,\"rho\":17.418,\"thickness\":11.651},\"m\":{\"id\":\"VES 1 (file)\",\"label\":\"QH\",\"layers\":4,\"rms_if_rounded_like_paper\":7.64,\"rms_percent\":7.6,\"source\":\"file\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"half_space\":true,\"n\":4,\"rho\":788.809},\"m\":{\"id\":\"VES 1 (file)\",\"label\":\"QH\",\"layers\":4,\"rms_if_rounded_like_paper\":7.64,\"rms_percent\":7.6,\"source\":\"file\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"bottom_depth\":1.4,\"n\":1,\"rho\":92.8,\"thickness\":1.4},\"m\":{\"id\":\"VES 1 (paper)\",\"label\":\"QH\",\"layers\":4,\"printed_depths\":[1.4,7.2,18.9],\"printed_label\":\"QH\",\"rms_percent\":7.64,\"source\":\"paper\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"bottom_depth\":7.2,\"n\":2,\"rho\":59.3,\"thickness\":5.8},\"m\":{\"id\":\"VES 1 (paper)\",\"label\":\"QH\",\"layers\":4,\"printed_depths\":[1.4,7.2,18.9],\"printed_label\":\"QH\",\"rms_percent\":7.64,\"source\":\"paper\"},\"s\":{\"id\":2,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":421.0,\"id\":\"VES 1\",\"lat\":7.64066,\"lon\":5.20693}}},{\"l\":{\"bottom_depth\":18.9,\"n\":3,\"rho\":17.4,\"thickness\":11.7},\"m\":{\"id\":\"VES 1 (paper)\",\"label\":\"QH\",\"layers\":4,\"p",
+   "error": false
+  }
+ ]
+}

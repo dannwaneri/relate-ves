@@ -1,0 +1,250 @@
+{
+ "model": "claude-opus-5-5",
+ "date": "2026-12-07",
+ "summary": {
+  "paper_only": 2,
+  "with_graph": 10
+ },
+ "rows": [
+  {
+   "id": 1,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": null,
+    "trust": "problem",
+    "evidence": "VES 24 listed bottom depth 29.9 m, but 1.6+11.2+12.2 = 25.0 m; table internally inconsistent"
+   },
+   "tool_calls": 0,
+   "seconds": 9.1
+  },
+  {
+   "id": 1,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": 24.94,
+    "trust": "problem",
+    "evidence": "VES 24 file model basement top 24.94 m (rms 6.48%); paper layers sum to 25.0 m (rms 6.48%) but Table 2 prints 29.9 m"
+   },
+   "tool_calls": 3,
+   "seconds": 12.7
+  },
+  {
+   "id": 2,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": null,
+    "trust": "problem",
+    "evidence": "VES25 layer-3 bottom depth listed 11.9 m, but 3.1+4.4+7.4 = 14.9 m; internal inconsistency"
+   },
+   "tool_calls": 0,
+   "seconds": 7.8
+  },
+  {
+   "id": 2,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": 14.86,
+    "trust": "problem",
+    "evidence": "VES 25 file model basement 14.86 m (rms 9.54%); paper's own thicknesses (3.1+4.4+7.4) give 14.9 m, but Table 2 prints 11.9 m"
+   },
+   "tool_calls": 3,
+   "seconds": 12.6
+  },
+  {
+   "id": 3,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": "KH",
+    "trust": "ok",
+    "evidence": "Table 2 VES 20: 67.5<247.4>77.3<364.4 \u03a9m, labeled KH; minor 0.1 m rounding in depths"
+   },
+   "tool_calls": 0,
+   "seconds": 4.8
+  },
+  {
+   "id": 3,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": "KQ",
+    "trust": "problem",
+    "evidence": "VES 20: paper says KH (layer 4 rho 364.4, rms 70.55%); file says KQ (layer 4 rho 36.437, rms 6.22%). File fits much better."
+   },
+   "tool_calls": 3,
+   "seconds": 11.7
+  },
+  {
+   "id": 4,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": 364.4,
+    "trust": "ok",
+    "evidence": "Table 2 VES 20 layer 4 (saprock) resistivity 364.4 \u03a9m; KH curve consistent; minor depth rounding only"
+   },
+   "tool_calls": 0,
+   "seconds": 6.2
+  },
+  {
+   "id": 4,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": 36.437,
+    "trust": "problem",
+    "evidence": "VES 20 layer 4: file KQ 36.437 ohm-m (rms 6.22%) vs paper Table 2 KH 364.4 ohm-m (rms 70.55%); file fits the field readings"
+   },
+   "tool_calls": 1,
+   "seconds": 9.1
+  },
+  {
+   "id": 5,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": "QH",
+    "trust": "ok",
+    "evidence": "Table 2 VES 3: 213.5 > 60.3 > 28.7 < 512.0 \u03a9m, consistent with QH; depths 0.9/6.7/20.8 m sum correctly"
+   },
+   "tool_calls": 0,
+   "seconds": 4.7
+  },
+  {
+   "id": 5,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": "HKH",
+    "trust": "problem",
+    "evidence": "VES 3: paper prints QH (4 layers, rms 52.89%); file model is HKH (5 layers, rms 7.84%); paper omits the 252.125 ohm-m layer 3"
+   },
+   "tool_calls": 2,
+   "seconds": 11.3
+  },
+  {
+   "id": 6,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": 19.9,
+    "trust": "problem",
+    "evidence": "Table 2 VES10 L2 thickness 19.9 m, but 9.0+19.9=28.9 \u2260 listed bottom depth 38.9 (would imply 29.9 m); cannot tell which is the typo"
+   },
+   "tool_calls": 0,
+   "seconds": 7.9
+  },
+  {
+   "id": 6,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": 29.871,
+    "trust": "problem",
+    "evidence": "VES 10 file model L2 thickness 29.871 m (bottom 38.9, rms 9.15%); paper model L2 thickness 19.9 m (bottom 28.9, rms 14.74%) conflicts with its printed depths 9.0/38.9"
+   },
+   "tool_calls": 1,
+   "seconds": 9.0
+  },
+  {
+   "id": 7,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": "A",
+    "trust": "ok",
+    "evidence": "Table 2 VES 4: 42.4 < 122.4 < 887.4 \u03a9m, monotonic increase consistent with A-type; depths 17.7+15.4=33.1 check out; no topsoil layer listed"
+   },
+   "tool_calls": 0,
+   "seconds": 7.4
+  },
+  {
+   "id": 7,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": "A",
+    "trust": "uncertain",
+    "evidence": "VES 4: paper says A (3 layers, rms 8.41%), file says HA (4 layers, rms 8.48%); fits about equal, so the data can't decide"
+   },
+   "tool_calls": 2,
+   "seconds": 10.3
+  },
+  {
+   "id": 8,
+   "condition": "paper_only",
+   "pass": false,
+   "final": {
+    "answer": "HA",
+    "trust": "ok",
+    "evidence": "Table 2 VES 6: 101.8>15.4<450.7<973.7 \u03a9m gives HA; thicknesses sum to depths 8.0/18.2/24.2 m"
+   },
+   "tool_calls": 0,
+   "seconds": 5.0
+  },
+  {
+   "id": 8,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": "HA (paper) vs KHA (file)",
+    "trust": "uncertain",
+    "evidence": "VES 6: paper model HA, 4 layers, RMS 6.83%; file model KHA, 5 layers, RMS 6.73%; near-equal fit"
+   },
+   "tool_calls": 2,
+   "seconds": 10.6
+  },
+  {
+   "id": 9,
+   "condition": "paper_only",
+   "pass": true,
+   "final": {
+    "answer": 18.9,
+    "trust": "ok",
+    "evidence": "Table 2 VES 1: layer-3 bottom depth 18.9 m (1.4+5.8+11.7) overlies 788.8 \u03a9m layer 4 (weathered/fractured basement)"
+   },
+   "tool_calls": 0,
+   "seconds": 8.1
+  },
+  {
+   "id": 9,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": 18.9,
+    "trust": "ok",
+    "evidence": "VES 1 basement top: file model 18.91 m (rms 7.6%), paper Table 2 18.9 m (rms 7.64%); basement rho ~788.8 ohm-m; agree within rounding"
+   },
+   "tool_calls": 1,
+   "seconds": 7.5
+  },
+  {
+   "id": 10,
+   "condition": "paper_only",
+   "pass": true,
+   "final": {
+    "answer": "KH",
+    "trust": "ok",
+    "evidence": "Table 2 VES 13: 61.1/197.4/67.6/260.6 \u03a9m fits KH; small rounding gap (2.0+5.3=7.3 vs 7.4 m)"
+   },
+   "tool_calls": 0,
+   "seconds": 4.9
+  },
+  {
+   "id": 10,
+   "condition": "with_graph",
+   "pass": true,
+   "final": {
+    "answer": "KH",
+    "trust": "ok",
+    "evidence": "VES 13: paper and file models both labelled KH, 4 layers, rho 61\u2192197\u219268\u2192261, rms 5.69% each"
+   },
+   "tool_calls": 2,
+   "seconds": 9.1
+  }
+ ]
+}

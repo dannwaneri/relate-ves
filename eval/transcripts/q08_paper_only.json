@@ -1,0 +1,12 @@
+{
+ "question": {
+  "id": 8,
+  "q": "What is the curve type at VES 6?",
+  "answer": null,
+  "trust": "uncertain",
+  "why": "Paper HA 6.8% and file KHA 6.7% fit equally."
+ },
+ "condition": "paper_only",
+ "text": "**The curve type at VES 6 is HA.**\n\n**Table 2 values for VES 6:**\n- Layer 1 (top soil): 101.8 \u03a9m, 8.0 m thick, bottom at 8.0 m\n- Layer 2 (upper saprolite): 15.4 \u03a9m, 10.2 m thick, bottom at 18.2 m\n- Layer 3 (lower saprolite): 450.7 \u03a9m, 6.0 m thick, bottom at 24.2 m\n- Layer 4 (saprock): 973.7 \u03a9m\n\n**Check against the resistivity sequence:** The pattern is \u03c11 > \u03c12 < \u03c13 < \u03c14 (101.8 > 15.4 < 450.7 < 973.7).\n- The first three layers show a minimum in the middle, which is an H-type segment.\n- The last three layers rise steadily, which is an A-type segment.\n\nSo the combined type is HA, matching the table.\n\n**Depth check:** The thicknesses add up to the bottom depths (8.0 + 10.2 = 18.2; 18.2 + 6.0 = 24.2), so the VES 6 row is internally consistent.\n\n{\"answer\": \"HA\", \"trust\": \"ok\", \"evidence\": \"Table 2 VES 6: 101.8>15.4<450.7<973.7 \u03a9m gives HA; thicknesses sum to depths 8.0/18.2/24.2 m\"}",
+ "tool_log": []
+}

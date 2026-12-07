@@ -1,0 +1,12 @@
+{
+ "question": {
+  "id": 10,
+  "q": "What is the curve type at VES 13?",
+  "answer": "KH",
+  "trust": "ok",
+  "why": "Control: paper and file agree."
+ },
+ "condition": "paper_only",
+ "text": "**The curve type at VES 13 is KH.**\n\nThe layer resistivities in Table 2 support this:\n\n| Layer | Resistivity (\u03a9m) |\n|---|---|\n| 1 | 61.1 |\n| 2 | 197.4 |\n| 3 | 67.6 |\n| 4 | 260.6 |\n\nThe pattern \u03c11 < \u03c12 > \u03c13 < \u03c14 is a K segment (resistivity peak) followed by an H segment (resistivity trough), so the listed KH matches the values.\n\nThere is one small inconsistency. Layer 1 thickness (2.0 m) plus layer 2 thickness (5.3 m) gives 7.3 m, but the table lists the layer 2 bottom depth as 7.4 m. This is probably rounding and does not affect the curve type.\n\n{\"answer\": \"KH\", \"trust\": \"ok\", \"evidence\": \"Table 2 VES 13: 61.1/197.4/67.6/260.6 \u03a9m fits KH; small rounding gap (2.0+5.3=7.3 vs 7.4 m)\"}",
+ "tool_log": []
+}

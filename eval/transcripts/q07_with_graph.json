@@ -1,0 +1,29 @@
+{
+ "question": {
+  "id": 7,
+  "q": "What is the curve type at VES 4?",
+  "answer": null,
+  "trust": "uncertain",
+  "why": "Paper A (3 layers) 8.4% and file HA (4 layers) 8.5% fit equally: data cannot decide."
+ },
+ "condition": "with_graph",
+ "text": "I can't give a single curve type for VES 4. The paper and the authors' model file label it differently, and the field readings fit both models about equally well.\n\n**The two models for VES 4:**\n- **Paper (Table 2), \"VES 4 (paper)\":** curve type **A**, 3 layers.\n  - Resistivities are 42.4, 122.4 and 887.4 \u03a9\u00b7m.\n  - Printed layer boundaries are at 17.7 m and 33.1 m.\n  - Misfit against the field readings is **8.41%**.\n- **WinResist file, \"VES 4 (file)\":** curve type **HA**, 4 layers.\n  - Resistivities are 43.19, 42.237, 213.267 and 946.315 \u03a9\u00b7m.\n  - Layer bottoms are at 1.6, 21.13 and 29.34 m.\n  - Misfit is **8.48%**.\n\n**Why the data can't decide:** 8.41% and 8.48% are almost the same fit, so the readings don't favour either model. The file model's \"H\" comes only from its second layer (42.237 \u03a9\u00b7m) being a little lower than its first (43.19 \u03a9\u00b7m). Apart from that small dip, both models show resistivity rising with depth, which is the A pattern. A is the more likely reading, but the data don't prove it over HA.\n\n{\"answer\": \"A\", \"trust\": \"uncertain\", \"evidence\": \"VES 4: paper says A (3 layers, rms 8.41%), file says HA (4 layers, rms 8.48%); fits about equal, so the data can't decide\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model) WHERE s.name IN ['VES 4','VES4','4'] OR s.id IN [4,'4','VES 4','VES4'] OR s.number=4 RETURN s, m ORDER BY m.source"
+   },
+   "output": "{\"columns\":[\"s\",\"m\"],\"rows\":[{\"m\":{\"id\":118,\"kind\":\"node\",\"labels\":[\"Model\"],\"properties\":{\"id\":\"VES 4 (file)\",\"label\":\"HA\",\"layers\":4,\"rms_if_rounded_like_paper\":8.48,\"rms_percent\":8.48,\"source\":\"file\"}},\"s\":{\"id\":96,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":375.0,\"id\":\"VES 4\",\"lat\":7.64165,\"lon\":5.20501}}},{\"m\":{\"id\":123,\"kind\":\"node\",\"labels\":[\"Model\"],\"properties\":{\"id\":\"VES 4 (paper)\",\"label\":\"A\",\"layers\":3,\"printed_depths\":[17.7,33.1],\"printed_label\":\"A\",\"rms_percent\":8.41,\"source\":\"paper\"}},\"s\":{\"id\":96,\"kind\":\"node\",\"labels\":[\"Station\"],\"properties\":{\"elevation_m\":375.0,\"id\":\"VES 4\",\"lat\":7.64165,\"lon\":5.20501}}}],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `number` does not exist in this database.\"}]}",
+   "error": false
+  },
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station {id:'VES 4'})-[:HAS_MODEL]->(m)-[:LAYER]->(l) RETURN m.source, l.n, l.rho, l.thickness, l.bottom_depth ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"m.source\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\"],\"rows\":[{\"l.bottom_depth\":1.6,\"l.n\":1,\"l.rho\":43.19,\"l.thickness\":1.604,\"m.source\":\"file\"},{\"l.bottom_depth\":21.13,\"l.n\":2,\"l.rho\":42.237,\"l.thickness\":19.523,\"m.source\":\"file\"},{\"l.bottom_depth\":29.34,\"l.n\":3,\"l.rho\":213.267,\"l.thickness\":8.21,\"m.source\":\"file\"},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":946.315,\"l.thickness\":null,\"m.source\":\"file\"},{\"l.bottom_depth\":17.7,\"l.n\":1,\"l.rho\":42.4,\"l.thickness\":17.7,\"m.source\":\"paper\"},{\"l.bottom_depth\":33.1,\"l.n\":2,\"l.rho\":122.4,\"l.thickness\":15.4,\"m.source\":\"paper\"},{\"l.bottom_depth\":null,\"l.n\":3,\"l.rho\":887.4,\"l.thickness\":null,\"m.source\":\"paper\"}]}",
+   "error": false
+  }
+ ]
+}

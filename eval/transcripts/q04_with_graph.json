@@ -1,0 +1,22 @@
+{
+ "question": {
+  "id": 4,
+  "q": "What is the resistivity of the deepest layer at VES 20?",
+  "answer": 36.4,
+  "tol": 0.5,
+  "trust": "problem",
+  "why": "Paper 364.4 does not fit the readings; file 36.4 does."
+ },
+ "condition": "with_graph",
+ "text": "At VES 20 the deepest layer (layer 4, the bottom layer with no lower limit) is about **36.4 \u03a9\u00b7m**. That is the value in the authors' WinResist model file. The paper's Table 2 gives a different number, and the field readings support the file.\n\n**Where the paper and the file disagree**\n- **File model** (curve type KQ, 4 layers): layer 4 resistivity is **36.437 \u03a9\u00b7m**. It misfits the field readings by **6.22%**.\n- **Paper model** (Table 2, curve type KH, 4 layers): layer 4 resistivity is **364.4 \u03a9\u00b7m**. It misfits the field readings by **70.55%**.\n\nThe file model fits the field readings far better, so 36.4 \u03a9\u00b7m is the value to use. The printed 364.4 looks like a misplaced decimal point (36.44 \u2192 364.4), but that is my inference.\n\nThe curve type differs for the same reason. With the deepest layer dropping to 36.4 \u03a9\u00b7m, the curve is KQ, as in the file. The printed 364.4 makes the last layer rise, which turns it into KH.\n\n**Upper layers agree in both versions:**\n\n| Layer | File | Paper |\n|---|---|---|\n| 1 | 67.527 \u03a9\u00b7m | 67.5 \u03a9\u00b7m |\n| 2 | 247.426 \u03a9\u00b7m | 247.4 \u03a9\u00b7m |\n| 3 | 77.289 \u03a9\u00b7m | 77.3 \u03a9\u00b7m |\n\nLayer 3's base is at 14.56 m in the file and printed as 14.6 m in the paper. The deepest layer starts below that depth.\n\n{\"answer\": 36.437, \"trust\": \"problem\", \"evidence\": \"VES 20 layer 4: file KQ 36.437 ohm-m (rms 6.22%) vs paper Table 2 KH 364.4 ohm-m (rms 70.55%); file fits the field readings\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model)-[:LAYER]->(l:Layer) WHERE s.name CONTAINS '20' OR s.id CONTAINS '20' OR toString(s.number)='20' RETURN properties(s) AS s, m.source, m.label, m.rms_percent, m.layers, m.printed_label, m.printed_depths, l.n, l.rho, l.thickness, l.bottom_depth ORDER BY m.source, l.n"
+   },
+   "output": "{\"columns\":[\"s\",\"m.source\",\"m.label\",\"m.rms_percent\",\"m.layers\",\"m.printed_label\",\"m.printed_depths\",\"l.n\",\"l.rho\",\"l.thickness\",\"l.bottom_depth\"],\"rows\":[{\"l.bottom_depth\":2.67,\"l.n\":1,\"l.rho\":67.527,\"l.thickness\":2.674,\"m.label\":\"KQ\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":6.22,\"m.source\":\"file\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":7.83,\"l.n\":2,\"l.rho\":247.426,\"l.thickness\":5.161,\"m.label\":\"KQ\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":6.22,\"m.source\":\"file\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":14.56,\"l.n\":3,\"l.rho\":77.289,\"l.thickness\":6.725,\"m.label\":\"KQ\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":6.22,\"m.source\":\"file\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":36.437,\"l.thickness\":null,\"m.label\":\"KQ\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_percent\":6.22,\"m.source\":\"file\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":2.7,\"l.n\":1,\"l.rho\":67.5,\"l.thickness\":2.7,\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":[2.7,7.8,14.6],\"m.printed_label\":\"KH\",\"m.rms_percent\":70.55,\"m.source\":\"paper\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":7.9,\"l.n\":2,\"l.rho\":247.4,\"l.thickness\":5.2,\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":[2.7,7.8,14.6],\"m.printed_label\":\"KH\",\"m.rms_percent\":70.55,\"m.source\":\"paper\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":14.6,\"l.n\":3,\"l.rho\":77.3,\"l.thickness\":6.7,\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":[2.7,7.8,14.6],\"m.printed_label\":\"KH\",\"m.rms_percent\":70.55,\"m.source\":\"paper\",\"s\":{\"elevation_m\":428.0,\"id\":\"VES 20\",\"lat\":7.64354,\"lon\":5.20669}},{\"l.bottom_depth\":null,\"l.n\":4,\"l.rho\":364.4,\"l.thickness\":null,\"m.label\":\"KH\"",
+   "error": false
+  }
+ ]
+}

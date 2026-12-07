@@ -1,0 +1,35 @@
+{
+ "question": {
+  "id": 3,
+  "q": "What is the curve type at VES 20?",
+  "answer": "KQ",
+  "trust": "problem",
+  "why": "Paper KH with basement 364.4; file KQ with 36.4; paper misfit 70.6% vs file 6.2%."
+ },
+ "condition": "with_graph",
+ "text": "The paper and the model file disagree for VES 20. The model file says **KQ**, and it fits the field readings far better.\n\n- **Paper (Table 2), model \"VES 20 (paper)\":** printed label **KH**. Layer resistivities are 67.5, 247.4, 77.3 and **364.4** \u03a9\u00b7m. The last layer rises, which is what makes it H at the end. This model's misfit against the field readings is **70.55 %**.\n- **Model file, model \"VES 20 (file)\":** label **KQ**. Layer resistivities are 67.527, 247.426, 77.289 and **36.437** \u03a9\u00b7m. The last layer keeps falling, which is what makes it Q at the end. Its misfit is **6.22 %**, or 6.25 % when rounded the way the paper rounds.\n\nThe two models match in every layer except the bottom one. The paper's 364.4 looks like the file's 36.437 with the decimal point shifted, which would explain why the printed label is KH instead of KQ. That is my reading, not something stated in the data. There is also a small difference in the printed depths: the paper gives 7.8 m for the second boundary, while the file gives 7.83 m. The paper model's own layers add up to 7.9 m.\n\nWith misfits of 6.22 % and 70.55 %, the field data clearly support **KQ**. The paper's KH looks like a printing error.\n\n{\"answer\": \"KQ\", \"trust\": \"problem\", \"evidence\": \"VES 20: paper says KH (layer 4 rho 364.4, rms 70.55%); file says KQ (layer 4 rho 36.437, rms 6.22%). File fits much better.\"}",
+ "tool_log": [
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model) WHERE s.id = 20 OR s.name CONTAINS '20' OR s.ves = 20 RETURN s, m.source, m.label, m.printed_label, m.layers, m.rms_percent"
+   },
+   "output": "{\"columns\":[\"s\",\"m.source\",\"m.label\",\"m.printed_label\",\"m.layers\",\"m.rms_percent\"],\"notifications\":[{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `name` does not exist in this database.\"},{\"severity\":\"WARNING\",\"title\":\"Unknown property key\",\"description\":\"The property key `ves` does not exist in this database.\"}],\"rows\":[]}",
+   "error": false
+  },
+  {
+   "tool": "get_schema",
+   "input": {},
+   "output": "{\"Layer\":{\"count\":233,\"properties\":{\"bottom_depth\":{\"type\":\"Float\"},\"half_space\":{\"type\":\"Boolean\"},\"n\":{\"type\":\"Integer\"},\"rho\":{\"type\":\"Float\"},\"thickness\":{\"type\":\"Float\"}},\"type\":\"node\"},\"Model\":{\"count\":61,\"properties\":{\"id\":{\"type\":\"String\"},\"label\":{\"type\":\"String\"},\"layers\":{\"type\":\"Integer\"},\"printed_depths\":{\"type\":\"List\"},\"printed_label\":{\"type\":\"String\"},\"rms_if_rounded_like_paper\":{\"type\":\"Float\"},\"rms_percent\":{\"type\":\"Float\"},\"source\":{\"type\":\"String\"}},\"relationships\":{\"FROM\":{\"direction\":\"out\",\"labels\":[\"Source\"]},\"LAYER\":{\"direction\":\"out\",\"labels\":[\"Layer\"]},\"PRINTED_FROM\":{\"direction\":\"out\",\"labels\":[\"Model\"]}},\"type\":\"node\"},\"Reading\":{\"count\":588,\"properties\":{\"ab2\":{\"type\":\"Float\"},\"i\":{\"type\":\"Integer\"},\"rho_a\":{\"type\":\"Float\"},\"used_by_file_models\":{\"type\":\"Boolean\"}},\"type\":\"node\"},\"Source\":{\"count\":2,\"properties\":{\"doi\":{\"type\":\"String\"},\"id\":{\"type\":\"String\"},\"title\":{\"type\":\"String\"}},\"type\":\"node\"},\"Station\":{\"count\":30,\"properties\":{\"elevation_m\":{\"type\":\"Float\"},\"id\":{\"type\":\"String\"},\"lat\":{\"type\":\"Float\"},\"lon\":{\"type\":\"Float\"}},\"relationships\":{\"HAS_MODEL\":{\"direction\":\"out\",\"labels\":[\"Model\"]},\"MEASURED\":{\"direction\":\"out\",\"labels\":[\"Reading\"]}},\"type\":\"node\"}}",
+   "error": false
+  },
+  {
+   "tool": "read_cypher",
+   "input": {
+    "statement": "MATCH (s:Station)-[:HAS_MODEL]->(m:Model) WHERE s.id CONTAINS '20' OPTIONAL MATCH (m)-[:LAYER]->(l:Layer) WITH s,m,l ORDER BY l.n RETURN s.id, m.id, m.source, m.label, m.printed_label, m.layers, m.rms_percent, m.rms_if_rounded_like_paper, m.printed_depths, collect([l.n,l.rho,l.thickness,l.bottom_depth]) AS layers"
+   },
+   "output": "{\"columns\":[\"s.id\",\"m.id\",\"m.source\",\"m.label\",\"m.printed_label\",\"m.layers\",\"m.rms_percent\",\"m.rms_if_rounded_like_paper\",\"m.printed_depths\",\"layers\"],\"rows\":[{\"layers\":[[1,67.5,2.7,2.7],[2,247.4,5.2,7.9],[3,77.3,6.7,14.6],[4,364.4,null,null]],\"m.id\":\"VES 20 (paper)\",\"m.label\":\"KH\",\"m.layers\":4,\"m.printed_depths\":[2.7,7.8,14.6],\"m.printed_label\":\"KH\",\"m.rms_if_rounded_like_paper\":null,\"m.rms_percent\":70.55,\"m.source\":\"paper\",\"s.id\":\"VES 20\"},{\"layers\":[[1,67.527,2.674,2.67],[2,247.426,5.161,7.83],[3,77.289,6.725,14.56],[4,36.437,null,null]],\"m.id\":\"VES 20 (file)\",\"m.label\":\"KQ\",\"m.layers\":4,\"m.printed_depths\":null,\"m.printed_label\":null,\"m.rms_if_rounded_like_paper\":6.25,\"m.rms_percent\":6.22,\"m.source\":\"file\",\"s.id\":\"VES 20\"}]}",
+   "error": false
+  }
+ ]
+}

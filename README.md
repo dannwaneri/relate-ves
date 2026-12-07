@@ -43,6 +43,26 @@ python build_graph.py              # writes graph/basiri.rl (needs the relate CL
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
 ```
 
+## Ask the graph (AI helper)
+
+`agent/ask.py` lets Claude answer questions using only Relate's read-only MCP
+tools (`read_cypher`, `get_schema`) on `graph/basiri.rl`. Writes are refused by
+the server. Claude must name the models and values its answer rests on, say when
+the paper and the file disagree, and say when the data cannot decide. It stops
+after 8 tool calls.
+
+```
+pip install -r requirements.txt
+ant auth login        # or set ANTHROPIC_API_KEY
+python -m agent.ask "Can I trust the depth to basement at VES 24?"
+```
+
+`.mcp.json` registers the same read-only server for Claude Code or any MCP host.
+
+`eval/` holds 10 fixed questions with answers written down before any run, and
+`eval/run_eval.py`, which asks each question twice: once with only the paper's
+printed tables, once with only the graph.
+
 ## What is in the graph
 
 `Station` -[:MEASURED]-> `Reading`; `Station` -[:HAS_MODEL]-> `Model`

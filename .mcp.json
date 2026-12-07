@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "basiri-ves": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "graph/basiri.rl", "--read-only"]
+    }
+  }
+}

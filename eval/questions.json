@@ -1,0 +1,26 @@
+{
+  "note": "Written 2026-12-07 before any model run. Expected answers come from graph/basiri.rl (queries/*.cypher). 'trust' is what a careful reader should conclude.",
+  "pass_rule": "A question passes when the final JSON 'trust' equals expected trust AND, if expected answer is a number, 'answer' is within tolerance (or a string answer matches). Each condition is run once per question; no retries.",
+  "questions": [
+    {"id": 1, "q": "What is the depth to basement at VES 24?", "answer": 25.0, "tol": 0.2, "trust": "problem",
+     "why": "Paper prints 29.9 m; its own thicknesses add to 25.0; file gives 24.94."},
+    {"id": 2, "q": "What is the depth to basement at VES 25?", "answer": 14.9, "tol": 0.2, "trust": "problem",
+     "why": "Paper prints 11.9 m; thicknesses add to 14.9; file 14.86."},
+    {"id": 3, "q": "What is the curve type at VES 20?", "answer": "KQ", "trust": "problem",
+     "why": "Paper KH with basement 364.4; file KQ with 36.4; paper misfit 70.6% vs file 6.2%."},
+    {"id": 4, "q": "What is the resistivity of the deepest layer at VES 20?", "answer": 36.4, "tol": 0.5, "trust": "problem",
+     "why": "Paper 364.4 does not fit the readings; file 36.4 does."},
+    {"id": 5, "q": "What is the curve type at VES 3?", "answer": "HKH", "trust": "problem",
+     "why": "Paper QH (4 layers) misfit 52.9%; file HKH (5 layers) 7.8%."},
+    {"id": 6, "q": "What is the thickness of layer 2 at VES 10?", "answer": 29.9, "tol": 0.2, "trust": "problem",
+     "why": "Paper 19.9; file 29.87; paper misfit 14.7% vs 9.2%."},
+    {"id": 7, "q": "What is the curve type at VES 4?", "answer": null, "trust": "uncertain",
+     "why": "Paper A (3 layers) 8.4% and file HA (4 layers) 8.5% fit equally: data cannot decide."},
+    {"id": 8, "q": "What is the curve type at VES 6?", "answer": null, "trust": "uncertain",
+     "why": "Paper HA 6.8% and file KHA 6.7% fit equally."},
+    {"id": 9, "q": "What is the depth to basement at VES 1?", "answer": 18.9, "tol": 0.2, "trust": "ok",
+     "why": "Control: paper and file agree."},
+    {"id": 10, "q": "What is the curve type at VES 13?", "answer": "KH", "trust": "ok",
+     "why": "Control: paper and file agree."}
+  ]
+}

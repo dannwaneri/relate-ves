@@ -4,6 +4,24 @@ import json, os, subprocess
 GRAPH = os.path.join(os.path.dirname(__file__), "..", "graph", "basiri.rl")
 
 
+KEEP = ("columns", "rows", "error", "notifications")
+
+
+def _trim(text):
+    """Keep only columns, rows, error and notifications from a read_cypher result.
+    Timings, query plans and write stats are dropped: the model does not need them,
+    and they are re-read on every turn. Non-JSON text (errors, schema) passes through."""
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return text
+    if not isinstance(data, dict) or "rows" not in data:
+        return text
+    out = {k: data[k] for k in KEEP if data.get(k) not in (None, [], {})}
+    out.setdefault("rows", [])
+    return json.dumps(out, separators=(",", ":"))
+
+
 class RelateMCP:
     def __init__(self, database=GRAPH):
         self.p = subprocess.Popen(
@@ -35,7 +53,7 @@ class RelateMCP:
         """Returns (text, is_error)."""
         r = self._call("tools/call", {"name": name, "arguments": arguments})
         text = "\n".join(c.get("text", "") for c in r.get("content", []))
-        return text, bool(r.get("isError"))
+        return _trim(text), bool(r.get("isError"))
 
     def close(self):
         self.p.stdin.close(); self.p.wait(timeout=10)

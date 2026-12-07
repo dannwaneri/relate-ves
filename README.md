@@ -40,7 +40,7 @@ counted.
 pip install -r requirements.txt
 python -m pytest -q tests          # forward model checks
 python build_graph.py              # writes graph/basiri.rl (needs the relate CLI)
-relate --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
+relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
 ```
 
 ## What is in the graph

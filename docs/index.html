@@ -68,20 +68,91 @@
   .steps li { margin: 4px 0; }
   .cmd { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
   .cmd pre { flex: 1; margin: 0; }
+
+  /* ---------- top bar + hero ---------- */
+  :root { --display: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+          --bar: #191919; --bar-ink: #efefef; --bar-ink-2: #9c9c9c; }
+  html { scroll-padding-top: 64px; }
+  .topbar { position: sticky; top: 0; z-index: 10; background: var(--bar); color: var(--bar-ink);
+            border-bottom: 1px solid #303030; }
+  .topbar .in { max-width: 1040px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center;
+                gap: 4px; height: 48px; }
+  .brand { font-family: var(--display); font-weight: 700; font-stretch: condensed; font-size: 21px;
+           letter-spacing: .5px; text-transform: uppercase; color: var(--bar-ink); text-decoration: none; margin-right: 14px; }
+  .topbar nav { display: flex; gap: 2px; overflow-x: auto; }
+  .topbar nav a { color: var(--bar-ink-2); text-decoration: none; font-family: var(--mono); font-size: 12.5px;
+                  padding: 6px 9px; border-radius: 6px; white-space: nowrap; }
+  .topbar nav a:hover { color: var(--bar-ink); background: #2a2a2a; }
+  .chip { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--bar-ink); white-space: nowrap;
+          border: 1px solid #3a3a3a; border-radius: 999px; padding: 4px 11px; display: inline-flex; gap: 7px; align-items: center; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bar-ink-2); }
+  .chip.on .dot { background: #0aac23; }
+  @media (max-width: 860px) { .chip .long { display: none; } .topbar nav a.opt { display: none; } }
+  @media (max-width: 560px) { .topbar nav { display: none; } }
+
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: center; padding: 28px 0 8px; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 18px; } }
+  .eyebrow { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .6px;
+             color: var(--ink-2); margin: 0 0 10px; }
+  .question { font-size: 16px; color: var(--ink-2); margin: 0 0 6px; font-weight: 500; }
+  h1.big { font-family: var(--display); font-weight: 700; font-stretch: condensed; text-transform: uppercase;
+           font-size: clamp(36px, 5.6vw, 60px); line-height: 1.0; letter-spacing: -.5px; margin: 0 0 14px; }
+  h1.big .n { color: var(--paper); font-variant-numeric: tabular-nums; }
+  .hero .sub { font-size: 16px; margin: 0 0 6px; }
+  .hero .sub b { font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn { display: inline-block; text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 14px;
+         border-radius: 8px; border: 1px solid var(--grid); color: var(--ink); background: var(--surface); }
+  .btn.primary { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .case { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; padding: 14px 16px 10px; }
+  .case .tag { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--ink-2); }
+  .case .vs { display: flex; gap: 18px; margin: 6px 0 2px; flex-wrap: wrap; }
+  .case .vs div { min-width: 0; }
+  .case .big-n { font-family: var(--display); font-stretch: condensed; font-weight: 700; font-size: 34px; line-height: 1.05;
+                 font-variant-numeric: tabular-nums; }
+  .case .lab { font-size: 12.5px; color: var(--ink-2); }
+  .case .paper-n { color: var(--paper); }
+  .case .file-n { color: var(--file); }
+  #hero-chart { width: 100%; height: auto; display: block; margin-top: 4px; }
+  .case .foot { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 0; }
+  h2 { scroll-margin-top: 64px; }
 </style>
 </head>
 <body>
+<header class="topbar"><div class="in">
+  <a class="brand" href="#">relate-ves</a>
+  <nav aria-label="Sections">
+    <a href="#s-breaks">Breaks</a><a href="#s-station">Station</a><a class="opt" href="#s-depths">Depths</a>
+    <a href="#s-ask">Ask</a><a href="#judges">For judges</a><a href="https://github.com/dannwaneri/relate-ves">GitHub</a>
+  </nav>
+  <span class="chip" id="chip" title="The graph is built and queried in this browser tab"><span class="dot"></span><span id="chip-text">Loading Relate…</span></span>
+</div></header>
 <main>
-  <h1>Does the printed table fit the field data?</h1>
-  <p class="lede">A published groundwater survey from Basiri, Ado-Ekiti, Nigeria (30 soundings), checked against its
-    own data. The graph links each <b>field reading</b> to the authors' <b>model file</b> and to the <b>model printed in
-    the paper</b>. It runs in this page: <a href="https://www.npmjs.com/package/@relate/relate-wasm">Relate</a>
-    compiled to WebAssembly, built from the same Cypher script as the repo's <code>graph/basiri.rl</code>.
-    There is no server and nothing to install.</p>
-  <div class="card" id="headline-card"><p class="headline" id="headline">Loading the graph…</p>
-    <p class="muted" id="headline-sub" style="margin:6px 0 0"></p></div>
+  <section class="hero">
+    <div id="headline-card">
+      <p class="eyebrow">Basiri, Ado-Ekiti, Nigeria · 30 VES soundings · Data in Brief, 2018</p>
+      <p class="question">Does the printed table fit the field data?</p>
+      <h1 class="big" id="headline">Loading the graph…</h1>
+      <p class="sub" id="headline-sub"></p>
+      <p class="muted" style="margin:0">The graph links each <b>field reading</b> to the authors' <b>model file</b> and to
+        the <b>model printed in the paper</b>. It runs in this page:
+        <a href="https://www.npmjs.com/package/@relate/relate-wasm">Relate</a> compiled to WebAssembly, built from the
+        same Cypher script as the repo's <code>graph/basiri.rl</code>. No server, nothing to install.</p>
+      <div class="actions">
+        <a class="btn primary" href="#s-station">See VES 20 end to end</a>
+        <a class="btn" href="#judges">For judges</a>
+        <a class="btn" href="#s-ask">Ask the graph</a>
+      </div>
+    </div>
+    <figure class="case" id="hero-case" style="margin:0">
+      <span class="tag" id="hero-tag">The worst case</span>
+      <div class="vs" id="hero-vs"></div>
+      <svg id="hero-chart" viewBox="0 0 460 250" role="img" aria-label="Loading"></svg>
+      <figcaption class="foot" id="hero-foot"></figcaption>
+    </figure>
+  </section>
 
-  <div class="card">
+  <div class="card" id="judges">
     <b>For judges</b> · about three minutes
     <ol class="steps">
       <li><b>See the worst case.</b> Section 2 opens on VES 20: the printed resistivity 364.4 is the file's 36.44 with
@@ -97,7 +168,7 @@
 
   <div id="status">Loading Relate…</div>
 
-  <h2>1. Where the printed table breaks</h2>
+  <h2 id="s-breaks">1. Where the printed table breaks</h2>
   <p class="lede">Stations where the printed model differs from the file it was printed from. Misfit = how far each
     model's curve is from the field readings (RMS, log scale, %). Click a row to see it.</p>
   <div class="card">
@@ -105,7 +176,7 @@
     <details><summary>The Cypher behind this table (queries/paper_vs_file.cypher)</summary><pre id="q-breaks"></pre></details>
   </div>
 
-  <h2>2. One station, end to end</h2>
+  <h2 id="s-station">2. One station, end to end</h2>
   <div class="card">
     <div class="row">
       <label for="station">Station</label>
@@ -129,14 +200,14 @@
     <details><summary>The Cypher behind this view</summary><pre id="q-station"></pre></details>
   </div>
 
-  <h2>3. Printed depths that do not add up</h2>
+  <h2 id="s-depths">3. Printed depths that do not add up</h2>
   <p class="lede">Bottom depth should be the sum of the thicknesses above it. The paper's own numbers break this at 4 stations.</p>
   <div class="card">
     <div id="depths"></div>
     <details><summary>The Cypher behind this table (queries/depth_arithmetic.cypher)</summary><pre id="q-depths"></pre></details>
   </div>
 
-  <h2>4. Ask the graph yourself</h2>
+  <h2 id="s-ask">4. Ask the graph yourself</h2>
   <p class="lede">Any Cypher runs against the in-page graph. Labels: <code>Station</code>, <code>Reading</code>,
     <code>Model</code>, <code>Layer</code>, <code>Source</code>. Relationships: <code>MEASURED</code>,
     <code>HAS_MODEL</code>, <code>LAYER</code>, <code>PRINTED_FROM</code>, <code>FROM</code>.</p>
@@ -448,6 +519,42 @@ function runFree() {
   }
 }
 
+// ---------- hero: the worst case, small ----------
+function hero(sid) {
+  const readings = run(Q_READINGS, { station: sid }).rows, used = readings.filter(r => r.used);
+  const m = run(Q_MODELS, { station: sid }).rows[0], P = m.paper, F = m.file;
+  const mis = Object.fromEntries(run(Q_MISFIT, { station: sid }).rows.map(r => [r.model, r.misfit]));
+  const pl = m.paper_layers.sort((a, b) => a.n - b.n), fl = m.file_layers.sort((a, b) => a.n - b.n);
+  const k = pl.findIndex((l, i) => layerDiffers(l, fl[i]));
+  const css = getComputedStyle(document.documentElement), c = v => css.getPropertyValue(v).trim();
+  $("hero-tag").textContent = `The worst case · ${sid}`;
+  if (k >= 0) $("hero-vs").innerHTML =
+    `<div><div class="big-n paper-n">${fmt(pl[k].rho)}</div><div class="lab">Ω·m printed, layer ${pl[k].n}<br>misfit <b>${fmt(mis[P.id])}%</b></div></div>` +
+    `<div><div class="big-n file-n">${fmt(fl[k].rho)}</div><div class="lab">Ω·m in the authors' file<br>misfit <b>${fmt(mis[F.id])}%</b></div></div>`;
+  // compact log-log chart: readings + both model curves
+  const W = 460, H = 250, mg = { l: 40, r: 64, t: 10, b: 28 };
+  const ys = used.map(r => r.rho_a).concat(F.predicted_rho_a, P.predicted_rho_a), xs = readings.map(r => r.ab2);
+  const x0 = Math.log10(Math.min(...xs) * 0.85), x1 = Math.log10(Math.max(...xs) * 1.15);
+  const y0 = Math.log10(Math.min(...ys) * 0.8), y1 = Math.log10(Math.max(...ys) * 1.25);
+  const X = v => mg.l + (Math.log10(v) - x0) / (x1 - x0) * (W - mg.l - mg.r);
+  const Y = v => H - mg.b - (Math.log10(v) - y0) / (y1 - y0) * (H - mg.t - mg.b);
+  let s = "";
+  for (const v of [1, 10, 100]) if (Math.log10(v) >= x0 && Math.log10(v) <= x1)
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${mg.t}" y2="${H - mg.b}" stroke="${c("--grid")}"/><text x="${X(v)}" y="${H - mg.b + 16}" text-anchor="middle">${v} m</text>`;
+  for (const v of [20, 50, 100, 200, 500, 1000]) if (Math.log10(v) >= y0 && Math.log10(v) <= y1)
+    s += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c("--grid")}"/><text x="${mg.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  const path = (vals, col, dash) => `<path d="${used.map((r, i) => `${i ? "L" : "M"}${X(r.ab2).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"${dash ? ' stroke-dasharray="7 5"' : ""}/>`;
+  s += path(F.predicted_rho_a, c("--file"), false) + path(P.predicted_rho_a, c("--paper"), true);
+  for (const r of used) s += `<circle cx="${X(r.ab2)}" cy="${Y(r.rho_a)}" r="3.8" fill="${c("--ink")}" stroke="${c("--surface")}" stroke-width="1.5"/>`;
+  const last = used.length - 1, xe = X(used[last].ab2) + 7;
+  let yf = Y(F.predicted_rho_a[last]), yp = Y(P.predicted_rho_a[last]);
+  if (Math.abs(yf - yp) < 15) { const mid = (yf + yp) / 2, sg = yf <= yp ? -1 : 1; yf = mid + sg * 8; yp = mid - sg * 8; }
+  s += `<text x="${xe}" y="${yp + 4}" style="fill:${c("--ink")}">printed</text><text x="${xe}" y="${yf + 4}" style="fill:${c("--ink")}">file</text>`;
+  $("hero-chart").innerHTML = s;
+  $("hero-chart").setAttribute("aria-label", `${sid}: field readings (dots), the authors' file model (solid, misfit ${fmt(mis[F.id])}%) and the printed model (dashed, misfit ${fmt(mis[P.id])}%)`);
+  $("hero-foot").textContent = `Dots: ${used.length} field readings. Solid: the authors' file. Dashed: the model printed in the paper. Misfit computed by Relate in this tab.`;
+}
+
 // ---------- boot ----------
 try {
   const t0 = performance.now();
@@ -474,9 +581,12 @@ try {
   verdicts = Object.fromEntries(list.map(r => [r.station, r.verdict]));
   const differ = list.filter(r => r.verdict !== "printed table matches the file").length;
   const misfit = list.filter(r => /does not fit/.test(r.verdict)).map(r => r.station);
-  $("headline").innerHTML = `<span class="n">${differ}</span> of <span class="n">${list.length}</span> printed models differ from the authors' own files. ` +
-    `<span class="n">${misfit.length}</span> of them do not fit the field readings.`;
-  $("headline-sub").textContent = `Does not fit: ${misfit.join(", ")}. Counted live by the graph in this page, not typed in.`;
+  $("headline").innerHTML = `<span class="n">${misfit.length}</span> of <span class="n">${list.length}</span> printed models do not fit the field data.`;
+  $("headline-sub").innerHTML = `<b>${differ}</b> of <b>${list.length}</b> differ from the authors' own model files. ` +
+    `Do not fit: ${esc(misfit.join(", "))}. Counted live by the graph in this tab, not typed in.`;
+  $("chip-text").innerHTML = `Relate ${ver ? esc(ver.versions[0]) : ""} · in this tab<span class="long"> · ${envs.length} Cypher statements</span>`;
+  $("chip").classList.add("on");
+  hero("VES 20");
   $("station").innerHTML = list.map(r => {
     const mark = /does not fit/.test(r.verdict) ? " ✗" : /slightly/.test(r.verdict) ? " ≈" : /cannot tell/.test(r.verdict) ? " ?" : "";
     return `<option value="${esc(r.station)}">${esc(r.station)}${mark}</option>`;
@@ -498,6 +608,7 @@ try {
   $("status").textContent = "Could not start: " + e.message +
     (location.protocol === "file:" ? " (open this page through a web server, e.g. python -m http.server in docs/)" : "");
   $("status").className = "err";
+  $("chip-text").textContent = "Relate did not start";
   console.error(e);
 }
 </script>

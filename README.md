@@ -6,6 +6,8 @@ A published groundwater survey, checked against its own data with a
 **Live demo (no install): https://dannwaneri.github.io/relate-ves/** — the graph
 runs in your browser with Relate compiled to WebAssembly.
 
+[![The top of the live demo: 4 of 30 printed models do not fit the field data. At VES 20 the paper prints 364.4 ohm-m where the authors' file has 36.44; misfit 70.55% against 6.22%.](docs/img/hero.png)](https://dannwaneri.github.io/relate-ves/)
+
 A 2018 data paper published 30 vertical electrical soundings (VES) from Basiri,
 Ado-Ekiti, Nigeria: the field readings, the authors' model files, and a printed
 table of layer models (Table 2). The printed table should be a copy of the
@@ -118,6 +120,11 @@ flowchart LR
   F -- FROM --> SRC
   P -- FROM --> SRC
 ```
+
+One station's subgraph as the demo draws it (VES 20). Every node and edge is
+returned by Relate; the printed layer that does not match the file is red.
+
+![VES 20 subgraph: 19 readings, the station, the file model (misfit 6.22%) and the printed model (misfit 70.55%) linked by PRINTED_FROM, their layers, and the two sources. Printed layer 4, 364.4, is red.](docs/img/ves20-graph.png)
 
 ### What Relate does, what Python does
 

@@ -67,7 +67,7 @@ counted.
 
 | Criterion | Where to look |
 |---|---|
-| Relate and connected context (30) | [How it uses Relate](#how-it-uses-relate): what Relate does and what Python does, where Relate runs, the Relate features used, and [Could a table do this?](#could-a-table-do-this) |
+| Relate and connected context (30) | [How it uses Relate](#how-it-uses-relate): what Relate does and what Python does, where Relate runs, the Relate features used, and [Could a table do this?](#could-a-table-do-this): the printed table alone finds 1 of the 4 bad models, following the links finds 4 of 4 |
 | Functionality and completeness (25) | The [live demo](https://dannwaneri.github.io/relate-ves/); [For judges](#for-judges-about-3-minutes) steps 2–4; [Is the checker right?](#is-the-checker-right) |
 | Usefulness (20) | [Use case](#use-case), and the [AI helper result](#result): with only the printed paper Claude scored 2/10, with the graph 10/10 |
 | Documentation and reproducibility (15) | [For judges](#for-judges-about-3-minutes), [Run it](#run-it), [Data](#data). Each number in this README has a query, test or script behind it. |
@@ -140,9 +140,27 @@ returned by Relate; the printed layer that does not match the file is red.
 
 ### Could a table do this?
 
-Mostly, yes, and we say so. The paths here are short (1 or 2 steps), and a SQL
-database with five tables and joins could hold the same data and give the same
-verdicts. What the graph gives this project:
+**The printed table alone finds 1 of the 4 bad models. Following the links
+finds 4 of 4.** With only Table 2, the one check a reader can make is whether
+each printed depth equals the sum of the printed thicknesses. That flags VES 10,
+24, 25 and 28. Of the 4 printed models that do not fit the field readings, it
+catches only VES 10: at VES 3, 20 and 29 the printed numbers add up, and nothing
+in the table looks wrong. Following `PRINTED_FROM` to the authors' file and
+`MEASURED` to the readings finds all 4. The page's **"Why it needs the graph"**
+switch shows both (`queries/table_alone_vs_links.cypher`):
+
+| Station | Printed table alone | Following the links | Printed misfit | File misfit |
+|---|---|---|---|---|
+| VES 3 | – | does not fit the field data | 52.89% | 7.84% |
+| VES 10 | depths do not add up | does not fit the field data | 14.74% | 9.15% |
+| VES 20 | – | does not fit the field data | 70.55% | 6.22% |
+| VES 24 | depths do not add up | – | 6.48% | 6.48% |
+| VES 25 | depths do not add up | – | 9.54% | 9.54% |
+| VES 28 | depths do not add up | – | 12.39% | 12.19% |
+| VES 29 | – | does not fit the field data | 75.23% | 14.03% |
+
+Could a SQL database with joins hold the same data? Yes. The paths are short
+(1 or 2 steps), and we say so. What the graph gives this project:
 
 - **Provenance is a relationship, not a convention.** `PRINTED_FROM` says which
   file each printed model was copied from (VES 26 was printed from the file
@@ -253,6 +271,7 @@ python -m pytest -q tests          # forward model, exact cases, IPI2Win cross-c
 python build_graph.py              # rebuilds graph/basiri.rl and docs/basiri.cypher (needs the relate CLI)
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
 relate query --database graph/basiri.rl --read-only --mode table < queries/misfit_from_readings.cypher
+relate query --database graph/basiri.rl --read-only --mode table < queries/table_alone_vs_links.cypher
 relate query --database graph/basiri.rl --read-only --mode table < queries/depth_arithmetic.cypher
 python -m http.server 8765 --directory docs   # the demo page
 ```

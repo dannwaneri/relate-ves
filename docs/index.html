@@ -116,13 +116,29 @@
   #hero-chart { width: 100%; height: auto; display: block; margin-top: 4px; }
   .case .foot { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 0; }
   h2 { scroll-margin-top: 64px; }
+  #why { scroll-margin-top: 64px; }
+  .why-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .why-head h2 { margin: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--grid); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; padding: 7px 13px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--ink-2); }
+  .seg button + button { border-left: 1px solid var(--grid); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+  .why-count { font-family: var(--display); font-stretch: condensed; font-weight: 700; text-transform: uppercase;
+               font-size: clamp(26px, 3.4vw, 36px); line-height: 1.05; margin: 12px 0 6px; }
+  .why-count .n { color: var(--paper); font-variant-numeric: tabular-nums; }
+  .targets { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 8px; }
+  .target { border: 2px solid var(--ink); border-radius: 10px; padding: 8px 12px; min-width: 128px; }
+  .target b { font-size: 16px; }
+  .target .st { font-size: 13px; font-weight: 600; display: block; }
+  .target.miss { border: 2px dashed var(--grid); color: var(--ink-2); }
+  .why-note { margin: 4px 0 0; max-width: 780px; }
 </style>
 </head>
 <body>
 <header class="topbar"><div class="in">
   <a class="brand" href="#">relate-ves</a>
   <nav aria-label="Sections">
-    <a href="#s-breaks">Breaks</a><a href="#s-station">Station</a><a class="opt" href="#s-depths">Depths</a>
+    <a href="#why">Why a graph</a><a href="#s-breaks">Breaks</a><a href="#s-station">Station</a><a class="opt" href="#s-depths">Depths</a>
     <a href="#s-ask">Ask</a><a href="#judges">For judges</a><a href="https://github.com/dannwaneri/relate-ves">GitHub</a>
   </nav>
   <span class="chip" id="chip" title="The graph is built and queried in this browser tab"><span class="dot"></span><span id="chip-text">Loading Relate…</span></span>
@@ -150,6 +166,21 @@
       <svg id="hero-chart" viewBox="0 0 460 250" role="img" aria-label="Loading"></svg>
       <figcaption class="foot" id="hero-foot"></figcaption>
     </figure>
+  </section>
+
+  <section class="card" id="why">
+    <div class="why-head">
+      <h2>Why it needs the graph</h2>
+      <div class="seg" role="group" aria-label="Check with">
+        <button id="why-table" aria-pressed="false">Printed table alone</button>
+        <button id="why-links" aria-pressed="true">Follow the links</button>
+      </div>
+    </div>
+    <p class="why-count" id="why-count">…</p>
+    <div class="targets" id="why-targets"></div>
+    <p class="muted why-note" id="why-note"></p>
+    <details><summary>Every station either check flags, and the Cypher behind it (queries/table_alone_vs_links.cypher)</summary>
+      <div id="why-table-rows" style="margin-top:8px"></div><pre id="q-why"></pre></details>
   </section>
 
   <div class="card" id="judges">
@@ -555,13 +586,47 @@ function hero(sid) {
   $("hero-foot").textContent = `Dots: ${used.length} field readings. Solid: the authors' file. Dashed: the model printed in the paper. Misfit computed by Relate in this tab.`;
 }
 
+// ---------- why it needs the graph: printed table alone vs following the links ----------
+function whyGraph(q) {
+  const env = run(q), rows = env.rows;
+  $("q-why").textContent = q;
+  $("why-table-rows").innerHTML = table(env);
+  const misfit = rows.filter(r => r.following_the_links !== "-").map(r => r.station);
+  const byTable = new Set(rows.filter(r => r.table_alone !== "-").map(r => r.station));
+  const tableOnly = [...byTable].filter(s => !misfit.includes(s));
+  const show = mode => {
+    const found = mode === "table" ? misfit.filter(s => byTable.has(s)) : misfit;
+    const missed = misfit.filter(s => !found.includes(s));
+    $("why-table").setAttribute("aria-pressed", mode === "table");
+    $("why-links").setAttribute("aria-pressed", mode === "links");
+    $("why-count").innerHTML = (mode === "table" ? "Printed table alone: finds " : "Following the links: finds ") +
+      `<span class="n">${found.length}</span> of <span class="n">${misfit.length}</span>`;
+    $("why-targets").innerHTML = misfit.map(s => {
+      const r = rows.find(x => x.station === s), hit = found.includes(s);
+      return `<div class="target${hit ? "" : " miss"}"><b>${esc(s)}</b><span class="st">${hit ? "✓ found" : "missed"}</span>` +
+        `<span class="muted">printed misfit ${fmt(r.paper_misfit)}%</span></div>`;
+    }).join("");
+    $("why-note").textContent = mode === "table"
+      ? `With only the printed table, the one check you can make is whether the depths add up. That flags ${[...byTable].join(", ")}. ` +
+        `It catches ${found.join(", ") || "none"} of the ${misfit.length} printed models that do not fit the field data, and misses ${missed.join(", ")}: ` +
+        `their printed numbers add up and nothing in the table looks wrong.`
+      : `Each printed model links to the authors' file it was printed from (PRINTED_FROM), and the station links to its field readings (MEASURED). ` +
+        `Relate compares both models with the readings and finds all ${misfit.length}: ${misfit.join(", ")}. ` +
+        `The depth slips at ${tableOnly.join(", ")} are typing slips in the depth column; those models still fit the readings.`;
+  };
+  $("why-table").onclick = () => show("table");
+  $("why-links").onclick = () => show("links");
+  show("table");
+}
+
 // ---------- boot ----------
 try {
   const t0 = performance.now();
   await init();
   db = new RelateDb();
-  const [script, qBreaks, qDepths, qTrail] = await Promise.all(
-    ["basiri.cypher", "queries/paper_vs_file.cypher", "queries/depth_arithmetic.cypher", "queries/station_trail.cypher"]
+  const [script, qBreaks, qDepths, qTrail, qWhy] = await Promise.all(
+    ["basiri.cypher", "queries/paper_vs_file.cypher", "queries/depth_arithmetic.cypher", "queries/station_trail.cypher",
+     "queries/table_alone_vs_links.cypher"]
       .map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ": HTTP " + r.status); return r.text(); })));
   const envs = db.executeScript(script).map(JSON.parse);
   const bad = envs.find(e => e.error);
@@ -587,6 +652,7 @@ try {
   $("chip-text").innerHTML = `Relate ${ver ? esc(ver.versions[0]) : ""} · in this tab<span class="long"> · ${envs.length} Cypher statements</span>`;
   $("chip").classList.add("on");
   hero("VES 20");
+  whyGraph(qWhy);
   $("station").innerHTML = list.map(r => {
     const mark = /does not fit/.test(r.verdict) ? " ✗" : /slightly/.test(r.verdict) ? " ≈" : /cannot tell/.test(r.verdict) ? " ?" : "";
     return `<option value="${esc(r.station)}">${esc(r.station)}${mark}</option>`;

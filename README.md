@@ -113,7 +113,8 @@ file, depth sums). It checks a model; it does not invert one.
 - **In memory** in the browser demo. Why: Relate's WebAssembly build keeps the
   graph in the page. It is rebuilt from `docs/basiri.cypher` in under a second
   on each load (plus the first download of the engine), and the page never
-  writes anything that must be kept.
+  writes anything that must be kept. check.html works the same way: it builds a
+  small in-memory graph from the data you paste, and keeps nothing.
 
 **The graph**: 30 `Station`, 588 `Reading`, 61 `Model` (31 file, 30 printed),
 233 `Layer`, 2 `Source` nodes.

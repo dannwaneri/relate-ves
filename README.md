@@ -6,6 +6,8 @@ A published groundwater survey, checked against its own data with a
 **Live demo (no install): https://dannwaneri.github.io/relate-ves/** — the graph
 runs in your browser with Relate compiled to WebAssembly.
 
+**Video (2 min): https://youtu.be/-p2-tp-tCwI**
+
 [![The top of the live demo: 4 of 30 printed models do not fit the field data. At VES 20 the paper prints 364.4 ohm-m where the authors' file has 36.44; misfit 70.55% against 6.22%.](docs/img/hero.png)](https://dannwaneri.github.io/relate-ves/)
 
 A 2018 data paper published 30 vertical electrical soundings (VES) from Basiri,

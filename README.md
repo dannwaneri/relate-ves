@@ -43,7 +43,11 @@ counted.
    is counted by the graph when the page loads. Section 2 opens on VES 20:
    field readings, both model curves, both layer tables, and the station's
    graph with the broken printed layer in red.
-2. **Run it from a clean clone** (Python 3, tested on 3.14; no Relate install
+2. **Check a sounding of your own** on [check.html](https://dannwaneri.github.io/relate-ves/check.html).
+   Paste field readings and a printed model (and, if you have it, the model
+   file). The page builds a small Relate graph in the browser and runs the same
+   three Cypher checks. Two Basiri examples are one click away.
+3. **Run it from a clean clone** (Python 3, tested on 3.14; no Relate install
    needed for this step):
 
    ```
@@ -53,15 +57,18 @@ counted.
    python -m http.server 8765 --directory docs   # then open http://localhost:8765
    ```
 
-   The 19 tests check the forward model against exact two-layer solutions and
-   against a second program (IPI2Win, below).
-3. **Query the committed store** with the [Relate CLI](https://relatedb.ai/docs/get-started/install/):
+   The 27 tests check the forward model against exact two-layer solutions and
+   against a second program (IPI2Win, below), check that the browser model
+   (`docs/ves.js`) gives the same curves as the Python one on all 61 models, and
+   check every headline number against the committed graph (these last ones
+   need the relate CLI and are skipped without it).
+4. **Query the committed store** with the [Relate CLI](https://relatedb.ai/docs/get-started/install/):
 
    ```
    relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
    ```
 
-4. **Point an agent at it.** `.mcp.json` starts Relate's read-only MCP server
+5. **Point an agent at it.** `.mcp.json` starts Relate's read-only MCP server
    on the same file. `python -m agent.ask "Can I trust the depth to basement at VES 24?"`
    runs our helper (needs an Anthropic API key).
 
@@ -88,6 +95,12 @@ relate-ves is for that reader, and for reviewers and editors of data papers.
 It keeps the chain *field readings → authors' model → printed model* as a graph,
 so every printed number can be traced back and tested. Where the data cannot
 decide (VES 4, 5, 6), it says so instead of picking a side.
+
+It is not tied to this one survey. [check.html](https://dannwaneri.github.io/relate-ves/check.html)
+takes any Schlumberger sounding: paste the readings, the printed model and,
+if you have it, the model file. It builds the same graph shape for that one
+station and runs the same three queries (misfit from the readings, printed vs
+file, depth sums). It checks a model; it does not invert one.
 
 ## How it uses Relate
 
@@ -179,6 +192,7 @@ Could a SQL database with joins hold the same data? Yes. The paths are short
 |---|---|---|
 | CLI | `relate query --database graph/basiri.rl --mode table` loads the 1006-statement script; `--read-only` for all checks. Built and tested with Relate CLI 1.2.0. | [build_graph.py](build_graph.py) |
 | Web page | `@relate/relate-wasm` 1.5.0 (vendored): `new RelateDb()`, `executeScript` for the build, `execute` with `$station` parameters for each view. | [docs/index.html](docs/index.html) |
+| Check page | The same Relate WASM: builds a one-station graph from pasted data with parameterised `CREATE`s, then runs `queries/misfit_from_readings.cypher`, `paper_vs_file.cypher` and `depth_arithmetic.cypher` unchanged. Curves come from `docs/ves.js`. | [docs/check.html](docs/check.html) |
 | AI agent | `relate serve --mcp stdio --read-only`: tools `read_cypher` and `get_schema`; writes are refused by the server. | [agent/relate_mcp.py](agent/relate_mcp.py), [.mcp.json](.mcp.json) |
 
 ### Relate features used
@@ -215,7 +229,11 @@ Could a SQL database with joins hold the same data? Yes. The paths are short
 | SEV6 | 7.09% | 8.34% |
 
 - **Same answer in the graph.** The misfit computed in Cypher matches the Python
-  value on all 61 models.
+  value on all 61 models (`tests/test_results.py`).
+- **Same answer in the browser.** `docs/ves.js`, the forward model behind
+  check.html, matches the Python model on all 61 models (largest curve
+  difference about one part in a million) and the exact two-layer solution
+  (`tests/test_ves_js.py`, needs Node).
 
 ## Ask the graph (AI helper)
 
@@ -269,7 +287,7 @@ not that it computes it.
 
 ```
 pip install -r requirements.txt
-python -m pytest -q tests          # forward model, exact cases, IPI2Win cross-check
+python -m pytest -q tests          # forward model, exact cases, IPI2Win, browser model, headline numbers
 python build_graph.py              # rebuilds graph/basiri.rl and docs/basiri.cypher (needs the relate CLI)
 relate query --database graph/basiri.rl --read-only --mode table < queries/paper_vs_file.cypher
 relate query --database graph/basiri.rl --read-only --mode table < queries/misfit_from_readings.cypher

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>relate-ves: check your own sounding</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7;
+    --file: #257de0; --paper: #f47230; --bad: #dc3c3d; --ok: #0aac23; --warn-bg: #fff4e5;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030;
+      --file: #338ced; --paper: #e76624; --bad: #eb6263; --ok: #0aac23; --warn-bg: #2a2118;
+    }
+  }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 28px 0 6px; }
+  p.lede { color: var(--ink-2); margin: 0 0 12px; max-width: 760px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 16px; margin-top: 12px; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  label b { display: block; font-size: 14px; }
+  label span { display: block; color: var(--ink-2); font-size: 12.5px; margin-bottom: 4px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 230px; font: 13px/1.45 var(--mono); color: var(--ink);
+             background: var(--page); border: 1px solid var(--grid); border-radius: 8px; padding: 8px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--grid);
+           border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--file); color: #fff; border-color: var(--file); font-weight: 600; }
+  #status { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+  .err { color: var(--bad); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+  .verdict.bad { color: var(--bad); } .verdict.ok { color: var(--ok); } .verdict.mid { color: var(--ink); }
+  .muted { color: var(--ink-2); font-size: 13px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+  pre { font-family: var(--mono); font-size: 12.5px; background: var(--page); border: 1px solid var(--grid);
+        border-radius: 8px; padding: 10px; overflow-x: auto; margin: 6px 0 0; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  svg text { fill: var(--ink-2); font-size: 12px; }
+  a { color: var(--file); }
+  ul.checks { margin: 6px 0 0; padding-left: 20px; } ul.checks li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="./">← relate-ves: the Basiri survey</a></p>
+  <h1>Check your own sounding</h1>
+  <p class="lede">
+    Paste the field readings of one Schlumberger sounding and the layer model printed for it. Optional: the model file
+    it came from, or your own inversion. The page computes each model's curve in your browser, builds a small
+    <a href="https://www.npmjs.com/package/@relate/relate-wasm">Relate</a> graph
+    (Station → Reading, Station → Model → Layer, printed → file), and runs <b>the same Cypher checks</b> used on the
+    Basiri survey. Nothing is uploaded.
+  </p>
+
+  <div class="card">
+    <div class="three">
+      <label><b>1. Field readings</b><span>One line per reading: AB/2 (m), apparent resistivity (Ω·m)</span>
+        <textarea id="in-readings" spellcheck="false"></textarea></label>
+      <label><b>2. Printed model</b><span>One line per layer: resistivity (Ω·m), thickness (m), printed bottom depth (m, optional). Last line: resistivity only.</span>
+        <textarea id="in-printed" spellcheck="false"></textarea></label>
+      <label><b>3. Model file (optional)</b><span>The model the table was printed from, or your own inversion. Same format, no depths.</span>
+        <textarea id="in-file" spellcheck="false"></textarea></label>
+    </div>
+    <div class="row">
+      <button class="primary" id="go">Check it</button>
+      <span class="muted">Examples from the Basiri survey:</span>
+      <button data-ex="VES 20">VES 20 (a moved decimal point)</button>
+      <button data-ex="VES 28">VES 28 (depths do not add up)</button>
+      <button id="clear">Clear</button>
+    </div>
+    <p id="status" class="muted">Loading Relate (WebAssembly)…</p>
+  </div>
+
+  <section id="out" hidden>
+    <div class="card">
+      <p id="verdict" class="verdict"></p>
+      <ul class="checks" id="checks"></ul>
+      <div class="legend" id="legend"></div>
+      <svg id="chart" width="100%" viewBox="0 0 960 400" role="img"></svg>
+    </div>
+
+    <h2>Misfit, computed in the graph</h2>
+    <p class="muted">Relate walks Station → Reading and Station → Model, pairs each reading with the model's curve, and takes the RMS on log10.</p>
+    <div class="card"><div id="t-misfit"></div>
+      <details><summary>Cypher</summary><pre id="q-misfit"></pre></details></div>
+
+    <h2>Printed model vs model file</h2>
+    <div class="card"><div id="t-compare"></div>
+      <details><summary>Cypher</summary><pre id="q-compare"></pre></details></div>
+
+    <h2>Do the printed depths add up?</h2>
+    <div class="card"><div id="t-depths"></div>
+      <details><summary>Cypher</summary><pre id="q-depths"></pre></details></div>
+  </section>
+
+  <p class="muted" style="margin-top:28px">
+    Limits: one station at a time; Schlumberger array only; the forward model is
+    <a href="https://github.com/dannwaneri/relate-ves/blob/main/docs/ves.js">docs/ves.js</a>, tested against the Python model on all 61 Basiri
+    models (largest difference 0.0001%) and against the exact two-layer solution. It checks a model; it does not invert one.
+  </p>
+</main>
+
+<script type="module">
+import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
+import { curve, rmsLogPercent } from "./ves.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const r2 = v => Math.round(v * 100) / 100;
+
+const EXAMPLES = {
+  "VES 20": {
+    readings: "1.8 77.605\n2.4 68.98\n3.2 69.487\n4.2 79.469\n4.2 94.044\n5.5 109.479\n7.5 114.334\n10 117.653\n13 121.848\n13 131.989\n18 121.738\n24 107.126\n32 88.882\n42 68.939\n55 50.178\n55 52.983\n75 44.709",
+    printed: "67.5 2.7 2.7\n247.4 5.2 7.8\n77.3 6.7 14.6\n364.4",
+    file: "67.527 2.674\n247.426 5.161\n77.289 6.725\n36.437",
+  },
+  "VES 28": {
+    readings: "1.8 67.191\n2.4 58.041\n3.2 48.062\n4.2 46.479\n4.2 49.161\n5.5 44.396\n7.5 47.26\n10 62.239\n13 64.355\n13 70.335\n18 59.64\n24 45.023\n32 32.994\n42 32.598\n55 28.355\n55 30.449\n75 37.598\n100 48.819",
+    printed: "51.8 5.3 5.3\n126.1 4.1 9.7\n11.6 20.1 29.8\n368.5",
+    file: "51.83 5.285\n126.099 4.379\n11.589 20.108\n368.52",
+  },
+};
+
+// ---------- parsing ----------
+function rows(text) {
+  return text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"))
+    .map(l => l.split(/[\s,;]+/).filter(Boolean).map(Number))
+    .filter(r => !r.some(Number.isNaN));
+}
+function parseReadings(text) {
+  const rs = rows(text);
+  if (rs.length < 3) throw new Error("Field readings: need at least 3 lines of 'AB/2 resistivity'.");
+  for (const r of rs) if (r.length < 2 || !(r[0] > 0) || !(r[1] > 0)) throw new Error("Field readings: every line needs two positive numbers.");
+  return rs.map(r => ({ ab2: r[0], rho_a: r[1] }));
+}
+function parseModel(text, name, allowDepth) {
+  const rs = rows(text);
+  if (rs.length < 2) throw new Error(`${name}: need at least 2 layers (the last line is the bottom layer's resistivity).`);
+  const rho = rs.map(r => r[0]), thick = rs.slice(0, -1).map(r => r[1]);
+  if (rho.some(v => !(v > 0)) || thick.some(v => !(v > 0))) throw new Error(`${name}: resistivities and thicknesses must be positive numbers.`);
+  const depthsGiven = rs.slice(0, -1).map(r => r[2]);
+  const depths = allowDepth && depthsGiven.every(v => v > 0) ? depthsGiven : null;
+  return { rho, thick, depths };
+}
+const label = rho => rho.slice(0, -2).map((a, i) => { const b = rho[i + 1], c = rho[i + 2];
+  return a > b && b < c ? "H" : a < b && b > c ? "K" : a < b && b < c ? "A" : a > b && b > c ? "Q" : "?"; }).join("");
+
+// ---------- graph ----------
+let Q = {};
+function run(db, query, params) {
+  const env = JSON.parse(db.execute(query, params ? JSON.stringify(params) : null));
+  if (env.error) throw new Error(env.error);
+  return env;
+}
+function addModel(db, id, source, m, ab2, obs, extra = {}) {
+  const pred = curve(ab2, m.rho, m.thick);
+  const props = { id, source, layers: m.rho.length, label: label(m.rho), rms_percent: r2(rmsLogPercent(obs, pred)),
+                  predicted_rho_a: pred.map(r2), ...extra };
+  if (m.depths) props.printed_depths = m.depths;
+  run(db, "MATCH (s:Station {id:'yours'}) CREATE (s)-[:HAS_MODEL]->(m:Model) SET m = $props", { props });
+  let d = 0;
+  m.rho.forEach((rho, k) => {
+    const lp = { n: k + 1, rho };
+    if (k < m.thick.length) { d += m.thick[k]; lp.thickness = m.thick[k]; lp.bottom_depth = r2(d); } else lp.half_space = true;
+    run(db, "MATCH (m:Model {id:$id}) CREATE (m)-[:LAYER]->(l:Layer) SET l = $lp", { id, lp });
+  });
+  return { ...props, pred };
+}
+function buildGraph(R, P, F) {
+  const db = new RelateDb();
+  const ab2 = R.map(r => r.ab2), obs = R.map(r => r.rho_a);
+  run(db, "CREATE (:Station {id:'yours'})");
+  run(db, "MATCH (s:Station {id:'yours'}) UNWIND $rs AS r CREATE (s)-[:MEASURED]->(:Reading {i:r.i, ab2:r.ab2, rho_a:r.rho_a, used_by_file_models:true})",
+      { rs: R.map((r, i) => ({ i, ...r })) });
+  const out = { db, printed: addModel(db, "printed", "paper", P, ab2, obs) };
+  if (F) {
+    const round = v => Math.round(v * 10) / 10;  // the paper rounds to 0.1; do not count rounding as a difference
+    const rounded = rmsLogPercent(obs, curve(ab2, F.rho.map(round), F.thick.map(round)));
+    out.file = addModel(db, "file", "file", F, ab2, obs, { rms_if_rounded_like_paper: r2(rounded) });
+    run(db, "MATCH (p:Model {id:'printed'}), (f:Model {id:'file'}) CREATE (p)-[:PRINTED_FROM]->(f)");
+  }
+  return out;
+}
+
+// ---------- output ----------
+const HEAD = { misfit_from_python: "misfit_from_ves_js" };  // on this page the curve comes from docs/ves.js
+function table(env, empty) {
+  if (!env.rows.length) return `<p class="muted">${empty}</p>`;
+  const cols = env.columns.filter(c => c !== "station");
+  const th = cols.map(c => `<th class="${typeof env.rows[0][c] === "number" ? "num" : ""}">${esc((HEAD[c] || c).replaceAll("_", " "))}</th>`).join("");
+  const tb = env.rows.map(r => "<tr>" + cols.map(c => typeof r[c] === "number"
+    ? `<td class="num">${r2(r[c])}</td>` : `<td>${esc(r[c] ?? "–")}</td>`).join("") + "</tr>").join("");
+  return `<table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table>`;
+}
+function chart(R, P, F) {
+  const svg = $("chart"), W = 960, H = 400, m = { l: 64, r: 130, t: 14, b: 44 };
+  const css = getComputedStyle(document.documentElement), c = k => css.getPropertyValue(k).trim();
+  const xs = R.map(r => r.ab2), lo = Math.min(...xs), hi = Math.max(...xs);
+  const grid = Array.from({ length: 60 }, (_, i) => lo * (hi / lo) ** (i / 59));
+  const cP = curve(grid, P.rho, P.thick), cF = F ? curve(grid, F.rho, F.thick) : [];
+  const ys = R.map(r => r.rho_a).concat(cP, cF);
+  const x0 = Math.log10(lo * 0.85), x1 = Math.log10(hi * 1.15);
+  const y0 = Math.floor(Math.log10(Math.min(...ys)) * 5) / 5, y1 = Math.ceil(Math.log10(Math.max(...ys)) * 5) / 5;
+  const X = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.log10(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  let s = "";
+  for (let d = Math.floor(x0); d <= Math.ceil(x1); d++) for (const k of [1, 2, 5]) {
+    const v = k * 10 ** d; if (Math.log10(v) < x0 || Math.log10(v) > x1) continue;
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${c("--grid")}"/><text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${v}</text>`;
+  }
+  for (let d = Math.floor(y0); d <= Math.ceil(y1); d++) for (const k of [1, 2, 5]) {
+    const v = k * 10 ** d; if (Math.log10(v) < y0 || Math.log10(v) > y1) continue;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c("--grid")}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">AB/2 (m)</text>`;
+  s += `<text transform="translate(16 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">apparent resistivity (Ω·m)</text>`;
+  const path = (vals, color, dash) => `<path d="${grid.map((g, i) => `${i ? "L" : "M"}${X(g).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="2" ${dash ? 'stroke-dasharray="7 5"' : ""}/>`;
+  if (F) s += path(cF, c("--file"), false);
+  s += path(cP, c("--paper"), true);
+  let yP = Y(cP.at(-1)), yF = F ? Y(cF.at(-1)) : null;
+  if (F && Math.abs(yF - yP) < 16) { const mid = (yF + yP) / 2, sg = yF <= yP ? -1 : 1; yF = mid + sg * 8; yP = mid - sg * 8; }
+  s += `<text x="${X(hi) + 8}" y="${yP + 4}" style="fill:${c("--ink")}">printed</text>`;
+  if (F) s += `<text x="${X(hi) + 8}" y="${yF + 4}" style="fill:${c("--ink")}">file</text>`;
+  for (const r of R) s += `<circle cx="${X(r.ab2)}" cy="${Y(r.rho_a)}" r="4.5" fill="${c("--ink")}" stroke="${c("--surface")}" stroke-width="2"/>`;
+  svg.innerHTML = s;
+  svg.setAttribute("aria-label", "Field readings with the curve of the printed model" + (F ? " and of the model file" : ""));
+  $("legend").innerHTML =
+    `<span><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="${c("--ink")}"/></svg>field reading</span>` +
+    `<span><svg width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="${c("--paper")}" stroke-width="2" stroke-dasharray="7 5"/></svg>printed model</span>` +
+    (F ? `<span><svg width="26" height="10"><line x1="0" x2="26" y1="5" y2="5" stroke="${c("--file")}" stroke-width="2"/></svg>model file</span>` : "");
+}
+
+function check() {
+  $("status").classList.remove("err");
+  try {
+    const R = parseReadings($("in-readings").value);
+    const P = parseModel($("in-printed").value, "Printed model", true);
+    const F = $("in-file").value.trim() ? parseModel($("in-file").value, "Model file", false) : null;
+    const t0 = performance.now();
+    const { db, printed, file } = buildGraph(R, P, F);
+    const eM = run(db, Q.misfit), eC = F ? run(db, Q.compare) : null, eD = run(db, Q.depths);
+    const counts = run(db, "MATCH (n) RETURN count(n) AS n").rows[0].n;
+
+    $("t-misfit").innerHTML = table(eM, "No models.");
+    $("t-compare").innerHTML = F ? table(eC, "The printed model matches the model file: same shape and same layer count, and the misfit differs by 0.5 points or less.")
+                                 : '<p class="muted">No model file given, so there is nothing to compare the printed model with.</p>';
+    $("t-depths").innerHTML = P.depths ? table(eD, "Every printed depth equals the sum of the printed thicknesses (within 0.15 m).")
+                                       : '<p class="muted">No printed depths given (third column), so this check was skipped.</p>';
+
+    const items = [];
+    let v, cls;
+    const bad = eC && eC.rows.find(r => /does not fit/.test(r.verdict));
+    if (bad) { v = `The printed model does not fit the field data. The model file does.`; cls = "bad"; }
+    else if (eC && eC.rows.length) { v = `The printed model differs from the file: ${eC.rows[0].verdict}.`; cls = "mid"; }
+    else if (F) { v = "The printed model matches the model file."; cls = "ok"; }
+    else if (printed.rms_percent > 20) { v = `The printed model does not fit the readings well: misfit ${printed.rms_percent}%.`; cls = "bad"; }
+    else { v = `The printed model fits the readings: misfit ${printed.rms_percent}%.`; cls = "mid"; }
+    if (eD.rows.length) { v += ` ${eD.rows.length} printed depth${eD.rows.length > 1 ? "s do" : " does"} not add up.`; if (cls === "ok") cls = "mid"; }
+    $("verdict").textContent = v; $("verdict").className = "verdict " + cls;
+    items.push(`Printed model (${printed.label || "2-layer"}, ${printed.layers} layers): misfit <b>${printed.rms_percent}%</b> against ${R.length} readings.`);
+    if (file) items.push(`Model file (${file.label || "2-layer"}, ${file.layers} layers): misfit <b>${file.rms_percent}%</b>; rounded to 0.1 like a printed table: ${file.rms_if_rounded_like_paper}%.`);
+    if (!F) items.push("For scale: the authors' own Basiri model files fit their readings at 5.2–19.4% (average 8.5%).");
+    items.push(`<span class="muted">Graph: ${counts} nodes built and checked by Relate in ${Math.round(performance.now() - t0)} ms.</span>`);
+    $("checks").innerHTML = items.map(i => `<li>${i}</li>`).join("");
+    chart(R, P, F);
+    $("out").hidden = false;
+    $("status").textContent = "Checked.";
+  } catch (e) {
+    $("status").textContent = e.message; $("status").classList.add("err");
+    $("out").hidden = true;
+  }
+}
+
+function load(name) {
+  const ex = EXAMPLES[name];
+  $("in-readings").value = ex.readings; $("in-printed").value = ex.printed; $("in-file").value = ex.file;
+  check();
+}
+
+try {
+  await init();
+  const files = { misfit: "queries/misfit_from_readings.cypher", compare: "queries/paper_vs_file.cypher", depths: "queries/depth_arithmetic.cypher" };
+  for (const [k, u] of Object.entries(files)) {
+    const r = await fetch(u); if (!r.ok) throw new Error(u + ": HTTP " + r.status);
+    Q[k] = await r.text(); $("q-" + k).textContent = Q[k];
+  }
+  $("status").textContent = "Relate is ready. Paste a sounding, or load an example.";
+  $("go").onclick = check;
+  $("clear").onclick = () => { for (const id of ["in-readings", "in-printed", "in-file"]) $(id).value = ""; $("out").hidden = true; };
+  document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => load(b.dataset.ex));
+  const pre = new URLSearchParams(location.search).get("example");
+  if (pre && EXAMPLES[pre]) load(pre);
+} catch (e) {
+  $("status").textContent = "Could not start Relate: " + e.message; $("status").classList.add("err");
+}
+</script>
+</body>
+</html>
